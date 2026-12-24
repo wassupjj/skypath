@@ -1,4 +1,4 @@
-const CACHE='skypath-v2';
+const CACHE='skypath-v3';
 const ASSETS=['./','./index.html','./manifest.json'];
 
 self.addEventListener('install',e=>{
