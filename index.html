@@ -1738,7 +1738,7 @@ function showSim(simId){
 }
 // === CANVAS HANGAR GAME ===
 let hgCvs,hgCtx,hgW=800,hgH=480,hgPx=400,hgPy=410,hgPDir=0,hgPF=0,hgMov=false;
-let hgKeys={},hgRAF=null,hgLT=0,hgNear=null,hgOn=false,hgSpr={};
+let hgKeys={},hgRAF=null,hgLT=0,hgNear=null,hgOn=false,hgSpr={},hgParts=[],hgStepT=0;
 const HG_SP=150,HG_IR=65;
 const HG_NPC=[
 {id:'calc',npc:'calc',skill:'math',x:110,y:300,c:'#00e5ff',sp:'Давай порахуємо!'},
@@ -1757,12 +1757,24 @@ const HG_EXTRA=[
 {id:'tools',x:350,y:400,label:'Інструменти',page:'tools'}
 ];
 function hgCol(nx,ny){const obs=[{x:400,y:220,rx:120,ry:30},{x:260,y:395,rx:42,ry:18},...HG_NPC.map(n=>({x:n.x,y:n.y,rx:22,ry:18})),...HG_EXTRA.filter(e=>!e.wall).map(e=>({x:e.x,y:e.y,rx:18,ry:14}))];for(const o of obs){const dx=(nx-o.x)/o.rx,dy=(ny-o.y)/o.ry;if(dx*dx+dy*dy<1){const a=Math.atan2(ny-o.y,nx-o.x);nx=o.x+Math.cos(a)*o.rx*1.05;ny=o.y+Math.sin(a)*o.ry*1.05}}return[nx,ny]}
+function hgEmit(x,y,tp,n){for(let i=0;i<(n||5);i++){const a=Math.random()*Math.PI*2,sp=tp==='spark'?80+Math.random()*120:tp==='star'?25+Math.random()*40:6+Math.random()*12;const ml=tp==='spark'?.3+Math.random()*.3:tp==='star'?.5+Math.random()*.5:.8+Math.random()*1.5;hgParts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(tp==='star'?40:0),life:ml,ml,sz:tp==='spark'?1.5+Math.random():tp==='star'?2+Math.random()*2:1+Math.random(),tp,c:tp==='spark'?`hsl(${25+Math.random()*25},100%,${55+Math.random()*35}%)`:tp==='star'?`hsl(${45+Math.random()*15},100%,70%)`:'rgba(140,160,200,.12)'})}}
+function hgUpdParts(dt){for(let i=hgParts.length-1;i>=0;i--){const p=hgParts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.tp==='spark')p.vy+=200*dt;if(p.tp==='dust'){p.vx+=Math.sin(performance.now()/1200+p.x*.1)*4*dt;p.vy-=2*dt}p.life-=dt;if(p.life<=0)hgParts.splice(i,1)}}
+function hgDrwParts(c){for(const p of hgParts){const a=Math.max(0,p.life/p.ml);c.globalAlpha=a;c.fillStyle=p.c;if(p.tp==='star'){c.beginPath();c.arc(p.x,p.y,p.sz*(1+(1-a)*.5),0,Math.PI*2);c.fill()}else{c.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}}c.globalAlpha=1}
+function hgSfx(t){if(t==='step')sfx(55+Math.random()*30,.03,'sine',.012);else if(t==='weld')sfx(1800+Math.random()*1200,.02,'sawtooth',.006)}
+function hgDrwDecor(c,W,H){
+  const l=lvl(xp());
+  if(l>=2){c.fillStyle='rgba(0,229,255,.035)';c.strokeStyle='rgba(0,229,255,.08)';c.lineWidth=.5;c.fillRect(50,28,22,30);c.strokeRect(50,28,22,30)}
+  if(l>=4){c.fillStyle='rgba(255,140,0,.035)';c.strokeStyle='rgba(255,140,0,.07)';c.fillRect(W-74,30,26,24);c.strokeRect(W-74,30,26,24)}
+  if(l>=6){c.strokeStyle='rgba(255,230,0,.08)';c.lineWidth=1;c.beginPath();c.moveTo(W/2-110,14);c.lineTo(W/2-110,48);c.stroke();c.fillStyle='rgba(255,230,0,.05)';c.beginPath();c.moveTo(W/2-110,16);c.lineTo(W/2-92,22);c.lineTo(W/2-110,28);c.fill()}
+  if(l>=8){c.fillStyle='rgba(57,255,20,.05)';c.beginPath();c.arc(44,H-28,7,0,Math.PI*2);c.fill();c.fillStyle='rgba(100,60,20,.12)';c.fillRect(41,H-22,6,10)}
+  if(l>=10){c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=.6;c.beginPath();c.ellipse(62,192,7,2,.1,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(58,192);c.lineTo(66,192);c.moveTo(62,189);c.lineTo(62,195);c.stroke()}
+}
 function hgS2I(s){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return i}
 function hgSp(k,fn){if(!hgSpr[k])hgSpr[k]=hgS2I(fn());return hgSpr[k]}
 function hgInit(){
   hgCvs=document.getElementById('hgCanvas');if(!hgCvs)return;
   hgCtx=hgCvs.getContext('2d');hgCvs.width=hgW;hgCvs.height=hgH;
-  hgPx=400;hgPy=410;hgOn=true;hgSpr={};hgKeys={};
+  hgPx=400;hgPy=410;hgOn=true;hgSpr={};hgKeys={};hgParts=[];hgStepT=0;
   hgLT=performance.now();hgRAF=requestAnimationFrame(hgTick);
   window.addEventListener('keydown',hgKD);window.addEventListener('keyup',hgKU);
   hgCvs.addEventListener('click',hgCl);
@@ -1776,11 +1788,33 @@ function hgCl(e){
   for(const o of[...HG_NPC,HG_BENCH,HG_PLANE,...HG_EXTRA])if(Math.hypot(mx-o.x,my-o.y)<45){hgAct(o);return}
   hgPx=Math.max(60,Math.min(740,mx));hgPy=Math.max(95,Math.min(440,my))
 }
-function hgAct(o){sfxClick();if(o.skill)nav('skill',o.skill);else if(o.id==='bench')nav('roadmap');else if(o.id==='airplane')hgPlaneMdl();else if(o.page)nav(o.page)}
+function hgAct(o){sfxClick();if(o.skill)hgNpcDlg(o);else if(o.id==='bench')nav('roadmap');else if(o.id==='airplane'){hgPlaneMdl();hgEmit(HG_PLANE.x,HG_PLANE.y,'star',12)}else if(o.page)nav(o.page)}
 function hgPlaneMdl(){
   const tp=Math.round(SK.reduce((s,sk)=>s+skProg(sk.id).p,0)/SK.length);
   const ov=document.createElement('div');ov.className='game-overlay';
   ov.innerHTML=`<div class="game-box" style="max-width:520px"><button class="game-close" onclick="this.closest('.game-overlay').remove()">✕</button><h2>✈️ Конструкція — ${tp}%</h2><div style="margin:14px 0">${aircraftSVG()}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${AIRCRAFT_PARTS.map(p=>{const sp=skProg(p.skill),c=SK.find(s=>s.id===p.skill)?.c||'#fff';return`<div style="background:rgba(255,255,255,.04);border:1px solid ${sp.p>=100?'var(--grn)':'var(--brd)'};border-radius:8px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:800;color:${c}">${p.name}</div><div style="font-size:10px;color:var(--txm)">${sp.p}%</div><div class="pb" style="margin-top:4px"><div class="pf" style="width:${sp.p}%;background:${c}"></div></div></div>`}).join('')}</div></div>`;
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})
+}
+function hgNpcDlg(o){
+  sfxOk();hgEmit(o.x,o.y-30,'star',8);
+  const nd=NPCS[o.npc],sp=skProg(o.skill),sk=SK.find(s=>s.id===o.skill);
+  const ov=document.createElement('div');ov.className='game-overlay';
+  ov.innerHTML=`<div class="game-box" style="max-width:420px;text-align:left">
+    <button class="game-close" onclick="this.closest('.game-overlay').remove()">✕</button>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+      <div style="width:60px;height:72px;border-radius:10px;border:2px solid ${o.c};background:rgba(0,0,0,.3);overflow:hidden;flex-shrink:0;display:flex;align-items:end;justify-content:center">${npcSvg(o.npc)}</div>
+      <div><div style="font-size:15px;font-weight:900;color:${o.c}">${nd?.nm||''}</div>
+      <div style="font-size:11px;color:var(--txm)">${nd?.role||''}</div></div>
+    </div>
+    <div style="background:rgba(0,0,0,.2);border-left:3px solid ${o.c};padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;color:#dde0f0;line-height:1.5">"${o.sp}"</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:11px;color:var(--txm)">Прогрес:</span>
+      <span style="font-size:12px;font-weight:800;color:${o.c}">${sp.p}%</span>
+    </div>
+    <div class="pb" style="margin-bottom:8px"><div class="pf" style="width:${sp.p}%;background:${o.c}"></div></div>
+    <div style="font-size:11px;color:var(--txm);margin-bottom:14px">${sp.d} з ${sp.t} завдань виконано</div>
+    <button onclick="this.closest('.game-overlay').remove();nav('skill','${o.skill}')" style="width:100%;padding:11px;background:linear-gradient(135deg,${o.c}22,${o.c}11);border:1px solid ${o.c};border-radius:8px;color:${o.c};font-weight:800;font-size:12px;cursor:pointer;font-family:var(--fd);transition:background .2s" onmouseover="this.style.background='${o.c}33'" onmouseout="this.style.background='${o.c}18'">${sp.p>=100?'✅ Усе виконано!':'Перейти до завдань →'}</button>
+  </div>`;
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})
 }
 function hgTick(t){if(!hgOn)return;const dt=Math.min((t-hgLT)/1000,.05);hgLT=t;hgUpd(dt);hgDrw();hgRAF=requestAnimationFrame(hgTick)}
@@ -1796,11 +1830,15 @@ function hgUpd(dt){
   for(const o of[...HG_NPC,HG_BENCH,HG_PLANE,...HG_EXTRA]){const d=Math.hypot(hgPx-o.x,hgPy-o.y);if(d<md){md=d;hgNear=o}}
   const h=document.getElementById('hgHint');
   if(h){if(hgNear){h.textContent='[E] '+(hgNear.npc?NPCS[hgNear.npc]?.nm:hgNear.label);h.classList.add('show')}else h.classList.remove('show')}
+  hgUpdParts(dt);
+  if(Math.random()<dt*1.5)hgEmit(HG_PLANE.x+Math.random()*60-30,HG_PLANE.y+Math.random()*15-8,'spark',1);
+  if(Math.random()<dt*.5)hgEmit(80+Math.random()*640,100+Math.random()*320,'dust',1);
+  if(hgMov){hgStepT+=dt;if(hgStepT>.32){hgStepT=0;hgSfx('step')}}else hgStepT=.3;
 }
 function hgDrw(){
   const c=hgCtx;if(!c)return;const W=hgW,H=hgH;c.clearRect(0,0,W,H);
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060a14');g.addColorStop(.3,'#0a0e1a');g.addColorStop(1,'#0d1225');c.fillStyle=g;c.fillRect(0,0,W,H);
-  hgDrwCeil(c,W);hgDrwWalls(c,W,H);hgDrwFloor(c,W,H);
+  hgDrwCeil(c,W);hgDrwWalls(c,W,H);hgDrwFloor(c,W,H);hgDrwDecor(c,W,H);
   const dl=[];
   dl.push({y:HG_PLANE.y+70,fn:()=>hgDrwPlane(c)});
   dl.push({y:HG_BENCH.y+10,fn:()=>hgDrwBench(c)});
@@ -1808,7 +1846,7 @@ function hgDrw(){
   for(const e of HG_EXTRA)dl.push({y:e.wall?-10:e.y+10,fn:()=>hgDrwObj(c,e)});
   dl.push({y:hgPy+20,fn:()=>hgDrwPl(c)});
   dl.sort((a,b)=>a.y-b.y);dl.forEach(d=>d.fn());
-  hgDrwLights(c,W);hgDrwDoor(c,W,H)
+  hgDrwParts(c);hgDrwLights(c,W);hgDrwDoor(c,W,H)
 }
 function hgDrwCeil(c,W){c.fillStyle='#050910';c.fillRect(35,0,W-70,14);c.fillStyle='rgba(255,255,255,.015)';c.fillRect(35,12,W-70,2)}
 function hgDrwWalls(c,W,H){
@@ -1911,7 +1949,7 @@ function hgDrwPl(c){
   const img=hgSp('p_'+char.face+'_'+char.suit+'_'+char.helmet,()=>playerSvg());
   const bob=hgMov?Math.sin(hgPF)*2.5:0;
   c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(hgPx,hgPy+22,16,5,0,0,Math.PI*2);c.fill();
-  if(img.complete&&img.naturalHeight)c.drawImage(img,hgPx-24,hgPy-48+bob,48,68);
+  if(img.complete&&img.naturalHeight){c.save();c.translate(hgPx,hgPy+bob);if(hgPDir===2)c.scale(-1,1);c.drawImage(img,-24,-48,48,68);c.restore()}
   c.textAlign='center';c.font='bold 10px "Space Grotesk",system-ui';c.fillStyle='#ffe600';c.shadowColor='rgba(255,230,0,.4)';c.shadowBlur=6;
   c.fillText(char.name,hgPx,hgPy+36);c.shadowBlur=0
 }
