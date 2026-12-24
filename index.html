@@ -499,8 +499,15 @@ main.pg-in{animation:pgIn .22s ease-out}
 .iso-door-label{font-size:8px;color:rgba(0,229,255,.3);letter-spacing:2px;text-transform:uppercase}
 @media(max-width:600px){.iso{min-height:380px}.iso-sprite{font-size:30px}.iso-table-top{width:60px;height:40px}.iso-speech{max-width:140px;font-size:10px}}
 /* CANVAS HANGAR */
-.hg-wrap{position:relative;border-radius:var(--rad);overflow:hidden;border:1px solid var(--brd);background:#060a16;touch-action:none;margin-bottom:4px}
-.hg-wrap canvas{display:block;width:100%;height:auto;image-rendering:auto}
+.hg-wrap{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;background:#060a16;touch-action:none;z-index:50}
+.hg-wrap canvas{display:block;width:100%;height:100%}
+.hg-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:51;pointer-events:none}
+.hg-hud>*{pointer-events:auto}
+.hg-hud-stat{background:rgba(10,14,26,.8);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;font-family:var(--fd);display:flex;align-items:center;gap:4px;backdrop-filter:blur(6px)}
+.hg-hud-right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hg-esc{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(10,14,26,.7);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 14px;font-size:10px;color:rgba(255,255,255,.4);pointer-events:none;z-index:51;font-family:var(--fd)}
+body.hg-fullscreen .nav-top,body.hg-fullscreen .app-footer{display:none!important}
+body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
 .hg-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(10,14,26,.92);border:1px solid var(--cyan);border-radius:10px;padding:7px 16px;font-size:12px;font-weight:700;color:var(--cyan);pointer-events:none;opacity:0;transition:opacity .25s;z-index:10;text-shadow:0 0 8px rgba(0,229,255,.4);white-space:nowrap;font-family:var(--fd)}
 .hg-hint.show{opacity:1}
 .hg-keys{position:absolute;top:8px;right:10px;opacity:.3;font-size:9px;color:var(--txm);pointer-events:none;text-align:center;line-height:1.8;font-family:var(--fd)}
@@ -1821,34 +1828,102 @@ function hgChar(col,isP){
 }
 function hgPlane3D(){
   const g=new THREE.Group(),pr=AIRCRAFT_PARTS.map(p=>skProg(p.skill).p),cols=[0x39ff14,0xff8c00,0xbf5fff,0x00e5ff,0xff2d95];
-  function pm(ci){const c=new THREE.Color(cols[ci]);return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15+pr[ci]/100*.35,transparent:true,opacity:.3+pr[ci]/100*.7,wireframe:pr[ci]<70,metalness:.4,roughness:.4})}
-  let m;
-  m=new THREE.Mesh(new THREE.CylinderGeometry(.45,.35,7,12),pm(1));m.rotation.z=Math.PI/2;m.position.set(0,1.5,0);m.castShadow=true;g.add(m);
-  m=new THREE.Mesh(new THREE.ConeGeometry(.35,1.5,12),pm(1));m.rotation.z=-Math.PI/2;m.position.set(4.2,1.5,0);g.add(m);
-  m=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,8),pm(0));m.position.set(-.2,1.3,0);m.castShadow=true;g.add(m);
-  m=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6,0,Math.PI*2,0,Math.PI*.6),pm(2));m.position.set(2.5,1.9,0);g.add(m);
-  m=new THREE.Mesh(new THREE.BoxGeometry(.6,1.3,.06),pm(4));m.position.set(-3.2,2.5,0);g.add(m);
-  m=new THREE.Mesh(new THREE.BoxGeometry(.4,.06,2),pm(4));m.position.set(-3.2,1.8,0);g.add(m);
-  [-1.8,1.8].forEach(z=>{m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,1.2,8),pm(3));m.rotation.z=Math.PI/2;m.position.set(-.5,.8,z);g.add(m)});
-  const prop=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,1.5),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.3}));
-  prop.position.set(4.9,1.5,0);g.add(prop);g.userData.prop=prop;
+  const tp=Math.round(pr.reduce((s,v)=>s+v,0)/5);
+  function pm(ci){const c=new THREE.Color(cols[ci]);const pct=pr[ci];return new THREE.MeshStandardMaterial({color:pct>50?0x889999:c,emissive:c,emissiveIntensity:.05+pct/100*.2,transparent:pct<50,opacity:pct<50?.5+pct/100:1,metalness:.5,roughness:.4})}
+  const bodyMat=pm(1),wingMat=pm(0),cockpitMat=pm(2),tailMat=pm(4),engineMat=pm(3);
+  const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m};
+  // Su-27 Flanker — blocky low-poly style
+  // Fuselage (long, blended body)
+  const fuse=mk(new THREE.BoxGeometry(.9,.55,7),bodyMat);fuse.position.set(0,1.3,0);g.add(fuse);
+  // Nose cone
+  const noseGeo=new THREE.BufferGeometry();
+  noseGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+    -.25,1.1,3.5, .25,1.1,3.5, 0,1.3,5.2,
+    .25,1.1,3.5, .25,1.55,3.5, 0,1.3,5.2,
+    .25,1.55,3.5, -.25,1.55,3.5, 0,1.3,5.2,
+    -.25,1.55,3.5, -.25,1.1,3.5, 0,1.3,5.2
+  ],3));noseGeo.computeVertexNormals();
+  g.add(mk(noseGeo,bodyMat));
+  // Nose cone bottom
+  const nb=mk(new THREE.BoxGeometry(.5,.1,1.5),bodyMat);nb.position.set(0,1.05,4.2);g.add(nb);
+  // Cockpit canopy (tinted glass)
+  const canopyMat=new THREE.MeshStandardMaterial({color:0x334466,emissive:0x2244aa,emissiveIntensity:.1,transparent:true,opacity:.7,metalness:.3,roughness:.1});
+  const canopy=mk(new THREE.BoxGeometry(.45,.25,1.2),canopyMat);canopy.position.set(0,1.72,2.5);g.add(canopy);
+  // Canopy frame
+  const frmMat=new THREE.MeshStandardMaterial({color:0x666666,metalness:.7,roughness:.3});
+  [2.0,2.5,3.1].forEach(z=>{const f=mk(new THREE.BoxGeometry(.48,.03,.03),frmMat);f.position.set(0,1.85,z);g.add(f)});
+  // LERX (leading edge root extensions — blended wing-body)
+  [-1,1].forEach(s=>{
+    const lerx=mk(new THREE.BoxGeometry(1.2,.06,2),wingMat);
+    lerx.position.set(s*.95,1.25,1.5);lerx.rotation.y=s*-.15;g.add(lerx)
+  });
+  // Main wings (swept, large)
+  [-1,1].forEach(s=>{
+    const wingShape=new THREE.Shape();
+    wingShape.moveTo(0,0);wingShape.lineTo(3.5*s,-.8);wingShape.lineTo(3.5*s,-1.5);wingShape.lineTo(.8*s,0);wingShape.lineTo(0,0);
+    const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:.05,bevelEnabled:false});
+    const wing=mk(wingGeo,wingMat);wing.rotation.x=-Math.PI/2;wing.position.set(0,1.22,1);g.add(wing)
+  });
+  // Horizontal stabilizers (rear small wings)
+  [-1,1].forEach(s=>{
+    const stab=mk(new THREE.BoxGeometry(1.6*Math.abs(s),.04,1),wingMat);
+    stab.position.set(s*1.3,1.3,-3);g.add(stab)
+  });
+  // Twin vertical tails (signature Su-27 feature)
+  [-1,1].forEach(s=>{
+    const tail=mk(new THREE.BoxGeometry(.06,1.2,.8),tailMat);
+    tail.position.set(s*.8,2.0,-2.8);tail.rotation.z=s*.15;g.add(tail);
+    const tip=mk(new THREE.BoxGeometry(.04,.3,.4),tailMat);
+    tip.position.set(s*.85,2.65,-2.6);tip.rotation.z=s*.15;g.add(tip)
+  });
+  // Twin engines (rear nacelles)
+  [-1,1].forEach(s=>{
+    const eng=mk(new THREE.CylinderGeometry(.25,.3,2.5,8),engineMat);
+    eng.rotation.x=Math.PI/2;eng.position.set(s*.45,1.15,-2.5);g.add(eng);
+    // Exhaust nozzle
+    const noz=mk(new THREE.CylinderGeometry(.28,.22,.3,8),new THREE.MeshStandardMaterial({color:0x444444,metalness:.9,roughness:.2}));
+    noz.rotation.x=Math.PI/2;noz.position.set(s*.45,1.15,-3.8);g.add(noz);
+    // Engine intake
+    const intake=mk(new THREE.CylinderGeometry(.22,.25,.4,8),new THREE.MeshStandardMaterial({color:0x333333,metalness:.8}));
+    intake.rotation.x=Math.PI/2;intake.position.set(s*.45,1.1,1);g.add(intake)
+  });
+  // Tail boom / spine
+  const spine=mk(new THREE.BoxGeometry(.3,.2,3),bodyMat);spine.position.set(0,1.65,-1.5);g.add(spine);
+  // Landing gear (nose + mains)
+  const gearMat=new THREE.MeshStandardMaterial({color:0x555555,metalness:.7,roughness:.3});
+  const gearStrut=(x,z,h)=>{const s=mk(new THREE.CylinderGeometry(.03,.03,h,6),gearMat);s.position.set(x,.5,z);g.add(s);
+    const w=mk(new THREE.CylinderGeometry(.1,.1,.06,8),new THREE.MeshStandardMaterial({color:0x222222,roughness:.8}));w.rotation.z=Math.PI/2;w.position.set(x,.15,z);g.add(w)};
+  gearStrut(0,3.5,.8);gearStrut(-.6,-.5,.7);gearStrut(.6,-.5,.7);
+  // Weapons pylons (optional detail)
+  [-2.2,2.2].forEach(x=>{
+    const pyl=mk(new THREE.BoxGeometry(.04,.2,.3),gearMat);pyl.position.set(x,1.05,.5);g.add(pyl)
+  });
+  // Nav lights
+  const nlG=mk(new THREE.SphereGeometry(.04,6,6),new THREE.MeshStandardMaterial({color:0x00ff00,emissive:0x00ff00,emissiveIntensity:1}));
+  nlG.position.set(3.5,1.22,.2);g.add(nlG);
+  const nlR=mk(new THREE.SphereGeometry(.04,6,6),new THREE.MeshStandardMaterial({color:0xff0000,emissive:0xff0000,emissiveIntensity:1}));
+  nlR.position.set(-3.5,1.22,.2);g.add(nlR);
+  const nlW=mk(new THREE.SphereGeometry(.04,6,6),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1}));
+  nlW.position.set(0,1.5,-3.8);g.add(nlW);
+  g.userData.prop=null;
+  g.scale.set(1.1,1.1,1.1);
   return g
 }
 function hgInit(){
   if(typeof THREE==='undefined'){setTimeout(hgInit,200);return}
   const wrap=document.getElementById('hg3d');if(!wrap)return;
   wrap.innerHTML='';
-  const W=wrap.clientWidth||800,H=400;
+  const W=window.innerWidth,H=window.innerHeight;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x87CEEB);scene.fog=new THREE.FogExp2(0x87CEEB,.008);
   const camera=new THREE.PerspectiveCamera(60,W/H,.1,200);
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(W,H);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
-  renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='auto';renderer.domElement.style.cursor='grab';
+  renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.cursor='crosshair';
   wrap.appendChild(renderer.domElement);
   const hint=document.createElement('div');hint.id='hgHint';hint.className='hg-hint';wrap.appendChild(hint);
-  const kd=document.createElement('div');kd.className='hg-keys';kd.innerHTML='WASD — рух | Миша — камера<br><kbd>E</kbd> — дія';wrap.appendChild(kd);
+  const kd=document.createElement('div');kd.className='hg-keys';kd.innerHTML='<kbd>W</kbd><kbd>S</kbd> — рух | <kbd>A</kbd><kbd>D</kbd> — повороти<br><kbd>E</kbd> — дія | <kbd>Esc</kbd> — меню';wrap.appendChild(kd);
   const clock=new THREE.Clock();
   const tod=hgTOD();
   const isDay=tod==='day',isDusk=tod==='dusk',isDawn=tod==='dawn';
@@ -2111,45 +2186,64 @@ function hgInit(){
   const player=hgChar('#ffe600',true);player.position.set(0,0,7);scene.add(player);
   // State
   hg3={scene,camera,renderer,clock,player,npcs,airplane,extras,bench,
-       camYaw:Math.PI,camPitch:.4,camDist:12,mdX:-1,dragged:false,dragX:0,dragY:0,
+       playerYaw:Math.PI,camPitch:.35,camDist:10,
        stepT:0,intro:!localStorage.getItem('sp6_intro'),introT:0};
   hgOn=true;
-  // Mouse controls
-  renderer.domElement.addEventListener('mousedown',e=>{hg3.mdX=e.clientX;hg3.mdY=e.clientY;hg3.dragX=e.clientX;hg3.dragY=e.clientY;hg3.dragged=false;renderer.domElement.style.cursor='grabbing'});
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-  renderer.domElement.addEventListener('wheel',e=>{hg3.camDist=Math.max(4,Math.min(20,hg3.camDist+e.deltaY*.008));e.preventDefault()},{passive:false});
-  window.addEventListener('mousemove',hgMM);window.addEventListener('mouseup',hgMU);
+  renderer.domElement.addEventListener('wheel',e=>{hg3.camDist=Math.max(4,Math.min(18,hg3.camDist+e.deltaY*.008));e.preventDefault()},{passive:false});
+  renderer.domElement.addEventListener('click',e=>{if(hgNear)hgAct(hgNear)});
   window.addEventListener('keydown',hgKD);window.addEventListener('keyup',hgKU);
-  // Resize
-  const ro=new ResizeObserver(()=>{const rw=wrap.clientWidth,rh=400;camera.aspect=rw/rh;camera.updateProjectionMatrix();renderer.setSize(rw,rh)});
-  ro.observe(wrap);hg3.ro=ro;
+  const onResize=()=>{const rw=window.innerWidth,rh=window.innerHeight;camera.aspect=rw/rh;camera.updateProjectionMatrix();renderer.setSize(rw,rh)};
+  window.addEventListener('resize',onResize);hg3.onResize=onResize;
   hgRAF=requestAnimationFrame(hgTick)
 }
 function hgStop(){
   hgOn=false;if(hgRAF){cancelAnimationFrame(hgRAF);hgRAF=null}
-  if(hg3){if(hg3.renderer)hg3.renderer.dispose();if(hg3.ro)hg3.ro.disconnect()}
+  if(hg3){if(hg3.renderer)hg3.renderer.dispose();if(hg3.onResize)window.removeEventListener('resize',hg3.onResize)}
   window.removeEventListener('keydown',hgKD);window.removeEventListener('keyup',hgKU);
-  window.removeEventListener('mousemove',hgMM);window.removeEventListener('mouseup',hgMU)
 }
-function hgKD(e){const k=e.key.toLowerCase();if('wasd'.includes(k)||e.key.startsWith('Arrow')){hgKeys[k]=true;e.preventDefault()}if((k==='e'||k===' ')&&hgNear){hgAct(hgNear);e.preventDefault()}}
+function hgKD(e){const k=e.key.toLowerCase();if('wasd'.includes(k)||e.key.startsWith('Arrow')){hgKeys[k]=true;e.preventDefault()}if((k==='e'||k===' ')&&hgNear){hgAct(hgNear);e.preventDefault()}if(e.key==='Escape'){e.preventDefault();hgPauseMenu()}}
+function hgPauseMenu(){
+  if(document.getElementById('hgPause')){document.getElementById('hgPause').remove();return}
+  const ov=document.createElement('div');ov.id='hgPause';ov.className='game-overlay';
+  const x2=xp(),l2=lvl(x2),dn2=done.size;
+  ov.innerHTML=`<div class="game-box" style="max-width:360px;text-align:center">
+    <h2 style="color:var(--cyan);font-size:18px;margin-bottom:16px">⏸ Пауза</h2>
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;flex-wrap:wrap">
+      <span class="hg-hud-stat" style="color:var(--yel)">⚡ ${x2} XP</span>
+      <span class="hg-hud-stat" style="color:var(--cyan)">📋 ${dn2}/${totQ}</span>
+      <span class="hg-hud-stat" style="color:var(--pur)">${LVLS[l2].n}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="document.getElementById('hgPause').remove()" style="padding:10px;background:linear-gradient(135deg,rgba(0,229,255,.15),rgba(0,229,255,.05));border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font-weight:800;font-size:13px;cursor:pointer;font-family:var(--fd)">▶ Продовжити</button>
+      <button onclick="document.getElementById('hgPause').remove();nav('missions')" style="padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--fd)">🎯 Місії</button>
+      <button onclick="document.getElementById('hgPause').remove();nav('achievements')" style="padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--fd)">🏅 Нагороди</button>
+      <button onclick="document.getElementById('hgPause').remove();nav('games')" style="padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--fd)">🎮 Ігри</button>
+      <button onclick="document.getElementById('hgPause').remove();nav('portfolio')" style="padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--fd)">📂 Портфоліо</button>
+      <button onclick="document.getElementById('hgPause').remove();showShop()" style="padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:8px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;font-family:var(--fd)">🛒 Магазин</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})
+}
 function hgKU(e){hgKeys[e.key.toLowerCase()]=false}
-function hgMM(e){if(!hg3||hg3.mdX<0)return;if(Math.abs(e.clientX-hg3.mdX)>3||Math.abs(e.clientY-hg3.mdY)>3)hg3.dragged=true;if(!hg3.dragged)return;hg3.camYaw-=(e.clientX-hg3.dragX)*.005;hg3.camPitch=Math.max(.1,Math.min(1.2,hg3.camPitch+(e.clientY-hg3.dragY)*.003));hg3.dragX=e.clientX;hg3.dragY=e.clientY}
-function hgMU(){if(!hg3)return;if(!hg3.dragged&&hgNear)hgAct(hgNear);hg3.mdX=-1;if(hg3.renderer)hg3.renderer.domElement.style.cursor='grab'}
+function hgMM(){}
+function hgMU(){}
 function hgTick(){if(!hgOn)return;const dt=Math.min(hg3.clock.getDelta(),.05);hgUpd(dt);hgDrw();hgRAF=requestAnimationFrame(hgTick)}
 function hgUpd(dt){
   if(!hg3)return;const s=hg3;
   if(s.intro){s.introT+=dt;if(s.introT>=3){s.intro=false;try{localStorage.setItem('sp6_intro','1')}catch{}}return}
-  let dx=0,dz=0;
-  if(hgKeys.w||hgKeys.arrowup)dz=-1;if(hgKeys.s||hgKeys.arrowdown)dz=1;
-  if(hgKeys.a||hgKeys.arrowleft)dx=-1;if(hgKeys.d||hgKeys.arrowright)dx=1;
-  const isWalking=!!(dx||dz);
-  if(isWalking){
-    const l=Math.hypot(dx,dz);dx/=l;dz/=l;
-    const cy=Math.cos(s.camYaw),sy=Math.sin(s.camYaw);
-    const mx=dx*cy-dz*sy,mz=dx*sy+dz*cy;
+  // A/D rotate character, W/S move forward/backward
+  const turnSpd=2.5;
+  if(hgKeys.a||hgKeys.arrowleft)s.playerYaw+=turnSpd*dt;
+  if(hgKeys.d||hgKeys.arrowright)s.playerYaw-=turnSpd*dt;
+  let fwd=0;
+  if(hgKeys.w||hgKeys.arrowup)fwd=1;if(hgKeys.s||hgKeys.arrowdown)fwd=-1;
+  const isWalking=!!fwd||(hgKeys.a||hgKeys.arrowleft||hgKeys.d||hgKeys.arrowright);
+  s.player.rotation.y=s.playerYaw;
+  if(fwd){
+    const mx=Math.sin(s.playerYaw)*fwd,mz=Math.cos(s.playerYaw)*fwd;
     s.player.position.x=Math.max(-15,Math.min(15,s.player.position.x+mx*HG_SP*dt));
     s.player.position.z=Math.max(-11,Math.min(11,s.player.position.z+mz*HG_SP*dt));
-    s.player.rotation.y=Math.atan2(mx,mz);
     s.stepT+=dt;if(s.stepT>.32){s.stepT=0;hgSfx('step')}
   }else s.stepT=.3;
   const t=performance.now()/1000;
@@ -2197,6 +2291,7 @@ function hgUpd(dt){
     }
   }
   if(s.airplane.userData.prop)s.airplane.userData.prop.rotation.x+=dt*12;
+  s.airplane.position.y=Math.sin(performance.now()/1000*.3)*.02;
   hgNear=null;let md=HG_IR;const ppos=s.player.position;
   for(const o of[...HG_NPC,HG_BENCH,HG_PLANE,...HG_EXTRA]){
     if(o.secret&&lvl(xp())<5)continue;
@@ -2212,9 +2307,10 @@ function hgDrw(){
     const p=Math.min(s.introT/3,1),ep=1-Math.pow(1-p,3);
     s.camera.position.set(Math.sin(ep*Math.PI*.5)*15,12-ep*8,-8+ep*16);s.camera.lookAt(0,1.5,0)
   }else{
-    const cx=pp.x+Math.sin(s.camYaw)*s.camDist*Math.cos(s.camPitch);
+    const behindYaw=s.playerYaw+Math.PI;
+    const cx=pp.x+Math.sin(behindYaw)*s.camDist*Math.cos(s.camPitch);
     const cy=1.5+s.camDist*Math.sin(s.camPitch);
-    const cz=pp.z+Math.cos(s.camYaw)*s.camDist*Math.cos(s.camPitch);
+    const cz=pp.z+Math.cos(behindYaw)*s.camDist*Math.cos(s.camPitch);
     s.camera.position.set(cx,cy,cz);s.camera.lookAt(pp.x,1.5,pp.z)
   }
   s.renderer.render(s.scene,s.camera)
@@ -2373,96 +2469,14 @@ function rWorkshop(a){
   const story=getStoryBeat(totalPct);
   const nb=BOSSES.find(b=>l>=b.lvl&&!bossesDefeated.has(b.id));
   const se=getActiveSeason();
-  a.innerHTML=`<div class="ws">
-    <div class="ws-stats">
-      <div class="ws-stat"><div class="lci frame-${fr}" style="width:28px;height:28px;margin:-2px 0">${avatarBadge(char.face,char.suit,char.helmet,28)}</div><span style="font-weight:800">${char.name}</span></div>
-      <div class="ws-stat" style="color:var(--yel)"><span>⚡</span><span class="ws-val">${x} XP</span></div>
-      <div class="ws-stat" style="color:var(--cyan)"><span>📋</span><span class="ws-val">${dn}/${totQ}</span></div>
-      <div class="ws-stat" style="color:var(--org)"><span>${streak.count?'🔥':'❄️'}</span><span class="ws-val">${streak.count}</span></div>
-      <div class="ws-stat" style="color:var(--yel);cursor:pointer" onclick="showShop()"><span>🪙</span><span class="ws-val">${coins}</span></div>
-      <div class="ws-stat" style="color:var(--pur)"><span class="lb" style="margin:0;padding:1px 8px;font-size:9px">${LVLS[l].n}</span></div>
-    </div>
+  a.innerHTML=`<div class="ws" style="padding:0;max-width:none">
     <div class="hg-wrap" id="hg3d"></div>
-    <div class="iso" style="display:none">
-      <div class="iso-beam"></div>
-      <div class="iso-ceiling"><div class="iso-light"></div><div class="iso-light"></div><div class="iso-light"></div></div>
-      <div class="iso-wall-l"></div><div class="iso-wall-r"></div>
-      <div class="iso-floor"></div>
-      <div class="iso-door"><span class="iso-door-label">— ангар skypath —</span></div>
-      <div class="iso-safety" style="left:4%;right:4%;top:48%;background:rgba(255,200,0,.1)"></div>
-      <div class="iso-safety" style="left:4%;right:4%;top:92%;background:rgba(255,200,0,.1)"></div>
-      <div class="iso-safety" style="left:4%;top:48%;bottom:8%;width:2px;background:rgba(255,200,0,.06)"></div>
-      <div class="iso-safety" style="right:4%;top:48%;bottom:8%;width:2px;background:rgba(255,200,0,.06)"></div>
-      <div class="iso-safety" style="left:30%;right:30%;top:25%;background:rgba(255,200,0,.06)"></div>
-      <div style="position:absolute;left:1%;top:12%;z-index:2;pointer-events:none;opacity:.5">
-        <svg viewBox="0 0 50 100" width="36" height="72" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="48" height="100" rx="2" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)" stroke-width=".8"/><line x1="1" y1="25" x2="49" y2="25" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><line x1="1" y1="50" x2="49" y2="50" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><line x1="1" y1="75" x2="49" y2="75" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><rect x="6" y="28" width="14" height="8" rx="1" fill="rgba(0,229,255,.12)"/><rect x="24" y="28" width="8" height="18" rx="1" fill="rgba(255,140,0,.1)"/><rect x="6" y="54" width="18" height="6" rx="1" fill="rgba(57,255,20,.1)"/><rect x="30" y="78" width="14" height="10" rx="1" fill="rgba(191,95,255,.08)"/><rect x="6" y="80" width="10" height="8" rx="1" fill="rgba(255,45,149,.08)"/></svg>
-      </div>
-      <div style="position:absolute;right:1%;top:12%;z-index:2;pointer-events:none;opacity:.5">
-        <svg viewBox="0 0 50 100" width="36" height="72" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="48" height="100" rx="2" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)" stroke-width=".8"/><line x1="1" y1="25" x2="49" y2="25" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><line x1="1" y1="50" x2="49" y2="50" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><line x1="1" y1="75" x2="49" y2="75" stroke="rgba(255,255,255,.07)" stroke-width=".5"/><rect x="8" y="4" width="34" height="18" rx="2" fill="rgba(0,229,255,.05)" stroke="rgba(0,229,255,.12)" stroke-width=".5"/><rect x="6" y="28" width="14" height="18" rx="1" fill="rgba(255,140,0,.08)"/><circle cx="35" cy="62" r="7" fill="none" stroke="rgba(57,255,20,.12)" stroke-width=".8"/><rect x="6" y="78" width="20" height="10" rx="1" fill="rgba(191,95,255,.07)"/></svg>
-      </div>
-      <div style="position:absolute;left:22%;top:46%;z-index:1;pointer-events:none;opacity:.3">
-        <svg viewBox="0 0 70 28" width="70" height="28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="8" width="70" height="20" rx="2" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.06)" stroke-width=".5"/><rect x="4" y="0" width="8" height="10" rx="1" fill="rgba(0,229,255,.1)"/><rect x="16" y="2" width="6" height="8" rx="1" fill="rgba(255,140,0,.1)"/><rect x="28" y="3" width="10" height="7" rx="1" fill="rgba(57,255,20,.08)"/><rect x="44" y="10" width="22" height="4" rx="1" fill="rgba(255,255,255,.05)"/><rect x="44" y="16" width="18" height="6" rx="1" fill="rgba(255,255,255,.04)"/></svg>
-      </div>
-      <div style="position:absolute;right:18%;top:44%;z-index:1;pointer-events:none;opacity:.3">
-        <svg viewBox="0 0 50 40" width="45" height="36" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="14" width="46" height="26" rx="2" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.06)" stroke-width=".5"/><rect x="8" y="18" width="12" height="8" rx="1" fill="rgba(0,229,255,.08)"/><circle cx="38" cy="28" r="6" fill="none" stroke="rgba(255,200,0,.12)" stroke-width=".8"/><line x1="38" y1="24" x2="38" y2="32" stroke="rgba(255,200,0,.1)" stroke-width=".5"/><line x1="34" y1="28" x2="42" y2="28" stroke="rgba(255,200,0,.1)" stroke-width=".5"/><rect x="0" y="0" width="50" height="3" rx="1" fill="rgba(255,255,255,.04)"/><rect x="12" y="4" width="20" height="9" rx="1.5" fill="rgba(191,95,255,.06)"/></svg>
-      </div>
-      <div style="position:absolute;left:48%;top:70%;z-index:1;pointer-events:none;opacity:.2">
-        <svg viewBox="0 0 60 20" width="50" height="16" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="4" width="60" height="16" rx="2" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.05)" stroke-width=".4"/><rect x="4" y="6" width="16" height="6" rx="1" fill="rgba(255,140,0,.08)"/><rect x="24" y="7" width="8" height="5" rx="1" fill="rgba(0,229,255,.06)"/><rect x="38" y="6" width="18" height="8" rx="1" fill="rgba(57,255,20,.05)"/></svg>
-      </div>
-      ${(()=>{
-        const npcPos=[
-          {npc:'calc',skill:'math',x:5,y:18,speech:'Давай порахуємо! Без формул літак не злетить.',desk:[{c:'#00e5ff33',t:'c'},{c:'#fff3',t:'p'},{c:'#00e5ff22',t:'p'}]},
-          {npc:'aero',skill:'phys',x:42,y:12,speech:'Знаєш, чому крило генерує підйомну силу?',desk:[{c:'#39ff1433',t:'f'},{c:'#fff2',t:'p'},{c:'#39ff1422',t:'t'}]},
-          {npc:'struct',skill:'eng',x:78,y:18,speech:'Ця деталь витримає 5G? Перевіримо!',desk:[{c:'#ff8c0033',t:'w'},{c:'#aaa3',t:'w'},{c:'#ff8c0022',t:'b'}]},
-          {npc:'coder',skill:'prog',x:8,y:58,speech:'Баг у системі! Допоможеш знайти?',desk:[{c:'#bf5fff33',t:'m'},{c:'#333',t:'m'},{c:'#bf5fff22',t:'k'}]},
-          {npc:'comms',skill:'engl',x:75,y:58,speech:'Tower, request clearance for takeoff!',desk:[{c:'#ff2d9533',t:'p'},{c:'#f0ead6',t:'p'},{c:'#ff2d9522',t:'h'}]}
-        ];
-        return npcPos.map(np=>{
-          const n=NPCS[np.npc];const sp=skProg(np.skill);
-          return`<div class="iso-obj" style="left:${np.x}%;top:${np.y}%;--iso-c:${n.c}" onclick="isoNav(${np.x},${np.y},'${np.skill}')">
-            <div class="iso-glow"></div>
-            <div class="iso-speech" style="--iso-c:${n.c}">${np.speech}</div>
-            <div class="iso-sprite">${npcSvg(np.npc)}</div>
-            <div class="iso-shadow"></div>
-            <div class="iso-label"><span class="iso-label-nm" style="color:${n.c}">${n.nm}</span><span class="iso-label-role">${sp.p}% — ${n.role}</span><div class="iso-label-bar"><div class="iso-label-fill" style="width:${sp.p}%;background:${n.c}"></div></div></div>
-          </div>
-          <div class="iso-desk" style="left:${np.x+(np.x<50?8:-8)}%;top:${np.y+12}%"><div class="iso-desk-s">${np.desk.map(d=>`<div class="iso-desk-item" style="background:${d.c}"></div>`).join('')}</div></div>`}).join('')})()}
-      <div class="iso-plane" style="left:50%;top:30%;transform:translateX(-50%)">
-        ${aircraftSVG()}
-        <div class="iso-plane-pct">${totalPct>=100?'✅ Готово!':totalPct+'% зібрано'}</div>
-      </div>
-      <div class="iso-table" style="left:36%;top:70%" onclick="(()=>{const p=document.getElementById('isoPlayer');if(p){p.style.left='40%';p.style.top='78%'}sfxClick();setTimeout(()=>nav('roadmap'),550)})()">
-        <div class="iso-table-top"><svg viewBox="0 0 44 24" width="44" height="24" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="42" height="22" rx="1" fill="none" stroke="rgba(0,229,255,.2)" stroke-width=".5"/><line x1="5" y1="6" x2="20" y2="6" stroke="rgba(0,229,255,.3)" stroke-width=".5"/><line x1="5" y1="10" x2="25" y2="10" stroke="rgba(0,229,255,.2)" stroke-width=".5"/><line x1="5" y1="14" x2="18" y2="14" stroke="rgba(0,229,255,.15)" stroke-width=".5"/><circle cx="35" cy="12" r="5" fill="none" stroke="rgba(0,229,255,.2)" stroke-width=".5"/><line x1="32" y1="12" x2="38" y2="12" stroke="rgba(0,229,255,.15)" stroke-width=".3"/><line x1="35" y1="9" x2="35" y2="15" stroke="rgba(0,229,255,.15)" stroke-width=".3"/><rect x="28" y="18" width="6" height="3" rx=".5" fill="rgba(255,200,0,.2)"/><rect x="36" y="18" width="4" height="3" rx=".5" fill="rgba(0,229,255,.15)"/></svg></div>
-        <div class="iso-table-label">Креслення</div>
-      </div>
-      <div class="iso-obj" id="isoPlayer" style="left:46%;top:74%;--iso-c:var(--yel)" onclick="showChar()">
-        <div class="iso-sprite">${playerSvg()}</div>
-        <div class="iso-shadow"></div>
-        <div class="iso-label"><span class="iso-label-nm" style="color:var(--yel)">${char.name}</span><span class="iso-label-role">${LVLS[l].n}</span></div>
-      </div>
-      ${[0,1,2,3,4].map(i=>`<div class="iso-sparks" style="left:${8+i*4}%;top:${50+i*5}%;--sx:${-10+i*5}px;--sy:${-18-i*3}px;animation-delay:${i*0.35}s"></div>`).join('')}
-    </div>
-    <div class="qch-section"><h3>\u{1F517} Сюжетні ланцюжки</h3><div class="qch-grid">${CHAINS.map(ch=>{const cp=chainProg(ch);return`<div class="qch-card${cp.allDone?' qch-done':''}" style="--qch-c:${ch.c}" onclick="showChain('${ch.id}')"><div class="qch-head"><div class="qch-icon">${ch.icon}</div><div class="qch-info"><h4>${ch.nm}</h4><p>${ch.dc}</p></div></div><div class="qch-path">${ch.steps.map((s,i)=>{const d=done.has(s.qid);const active=i===cp.nextIdx;const cls=d?'cdone':active?'cactive':'clocked';return(i>0?`<div class="qch-line${d?'cdone':''}"></div>`:'')+`<div class="qch-dot ${cls}">${d?'\u2713':i+1}</div>`}).join('')}</div><div class="qch-pct">${cp.allDone?'\u2705 Завершено':cp.done+'/'+cp.total+' кроків'}</div></div>`}).join('')}</div></div>
-    <div class="sim-section"><h3>\u{1F9EA} Інтерактивні симуляції</h3><div class="sim-grid">${SIMS.map(sim=>`<div class="sim-card" style="--sim-c:${sim.c}" onclick="showSim('${sim.id}')"><div class="sim-card-head"><div class="sim-card-icon">${sim.icon}</div><div class="sim-card-nm" style="color:${sim.c}">${sim.nm}</div></div><div class="sim-card-desc">${sim.desc}</div></div>`).join('')}</div></div>
-    ${nb?`<div class="boss-alert" onclick="nav('games')"><span style="font-size:28px">${nb.icon}</span><div><div style="font-size:13px;font-weight:800;color:var(--pink)">🥊 Бос «${nb.nm}» чекає!</div><div style="font-size:11px;color:var(--txm)">Твоїх знань достатньо. Готовий до бою?</div></div><div style="font-family:var(--fd);font-size:14px;font-weight:700;color:var(--org)">${nb.xp} XP ➡</div></div>`:''}
-    ${se?`<div class="boss-alert" style="animation:none;border-color:${se.c};background:linear-gradient(135deg,rgba(0,229,255,.05),rgba(191,95,255,.05))" onclick="startSeason(SEASONS.find(s=>s.id==='${se.id}'))"><span style="font-size:28px">${se.icon}</span><div><div style="font-size:13px;font-weight:800;color:${se.c}">${se.nm}</div><div style="font-size:11px;color:var(--txm)">Сезонний івент! Бонус XP</div></div><div style="font-family:var(--fd);font-size:14px;font-weight:700;color:var(--yel)">Грати ➡</div></div>`:''}
-    <div class="daily${ddone?' done-daily':''}" onclick="${ddone?'':'startDailyChallenge()'}"><div class="di">${ddone?'✅':dty==='speed'?'⚡':dty==='mix'?'🎲':'🧠'}</div><div><h3>${ddone?'Челендж виконано!':'Челендж дня'} ${ddone?'':'<span class="x2b">bonus XP</span>'}</h3><div class="dd">${ddone?'Повертайся завтра!':dty==='speed'?'Speed-раунд!':(dty==='mix'?'Мікс: вікторина + задача':'Вікторина з пройдених тем')}</div></div><div class="dx"><div class="big">${ddone?'🏆':dty==='speed'?'20с':'5'}</div><div class="lbl">${ddone?'done':dty==='speed'?'сек':'питань'}</div></div></div>
-    <div class="ws-row">
-      <div class="ws-card" onclick="nav('games')"><div class="ws-card-icon">🎮</div><div class="ws-card-info"><h4>Ігри та боси</h4><p>${gamesPlayed} зіграно</p></div></div>
-      <div class="ws-card" onclick="nav('missions')"><div class="ws-card-icon">🎯</div><div class="ws-card-info"><h4>Місії</h4><p>Власні та готові</p></div></div>
-      <div class="ws-card" onclick="showShop()"><div class="ws-card-icon">🛒</div><div class="ws-card-info"><h4>Магазин</h4><p>🪙 ${coins} монет</p></div></div>
-      <div class="ws-card" onclick="nav('achievements')"><div class="ws-card-icon">🏅</div><div class="ws-card-info"><h4>Нагороди</h4><p>${ACHS.filter(ac=>ac.f(done.size,x,done,streak.count,gatesPassed.size,gamesPlayed,gatesPassed.size,bossesDefeated.size)).length} відкрито</p></div></div>
-      <div class="ws-card" onclick="showChar()"><div class="ws-card-icon" style="line-height:0">${avatarBadge(char.face,char.suit,char.helmet,28)}</div><div class="ws-card-info"><h4>Персонаж</h4><p>Кастомізація</p></div></div>
-      <div class="ws-card" onclick="startPomo()"><div class="ws-card-icon">🍅</div><div class="ws-card-info"><h4>Помодоро</h4><p>${_pomoTimer?fmtPomo(_pomoLeft)+' ⏳':'Фокус '+POMO_MIN+' хв'}</p></div></div>
-      <div class="ws-card" onclick="nav('resources')"><div class="ws-card-icon">📚</div><div class="ws-card-info"><h4>Ресурси</h4><p>Проєкти та матеріали</p></div></div>
-      <div class="ws-card" onclick="showShareCard()"><div class="ws-card-icon">📸</div><div class="ws-card-info"><h4>Поділитися</h4><p>Картка прогресу</p></div></div>
-    </div>
-    ${(()=>{const wr=weekReport();return`<div class="week-rpt"><h3 style="font-size:13px;font-weight:800;margin-bottom:10px">📊 Тижневий звіт</h3><div class="week-grid">${wr.days.map(d=>`<div class="week-day wl${d.lv}" title="${d.d}: ${d.x} XP, ${d.q} кв, ${d.g} ігор"><span class="wd-lbl">${d.d}</span></div>`).join('')}</div><div class="week-stats"><span style="color:var(--yel)">+${wr.wx} XP</span><span style="color:var(--cyan)">${wr.wq} квестів</span><span style="color:var(--pink)">${wr.wg} ігор</span></div></div>`})()}
-    <div class="streak-rw"><h3 style="font-size:13px;font-weight:800;margin-bottom:10px">🔥 Нагороди за серію</h3><div class="sr-items">${STREAK_REWARDS.map(r=>{const done2=streakClaimed.has(r.days),prog=Math.min(streak.count/r.days,1);return`<div class="sr-item${done2?' claimed':''}"><div class="sr-icon">${done2?'✅':'🔥'}</div><div class="sr-info"><div class="sr-nm">${r.days} днів — ${r.reward}</div><div class="sr-bar"><div class="sr-fill" style="width:${~~(prog*100)}%;background:${done2?'var(--grn)':'var(--org)'}"></div></div><div class="sr-pct">${done2?'Отримано!':streak.count+'/'+r.days}</div></div></div>`}).join('')}</div></div>
-    <div class="xr"><span class="xt g">✈️ SP1+2</span><span class="xt p">🧱 WeDo</span><span class="xt o">Робототехніка</span></div>
   </div>`;setTimeout(hgInit,60)}
 
-function render(){if(hgOn&&page!=='dashboard')hgStop();const a=document.getElementById('app');if(page==='dashboard')rWorkshop(a);else if(page==='skill')rSkill(a);else if(page==='roadmap')rRoad(a);else if(page==='missions')rMissions(a);else if(page==='achievements')rAch(a);else if(page==='games')rGames(a);else if(page==='portfolio')rPortfolio(a);else if(page==='tools')rTools(a);else if(page==='resources'){rRes(a);rProjects()}}
+function render(){if(hgOn&&page!=='dashboard')hgStop();const a=document.getElementById('app');
+  if(page==='dashboard'){document.body.classList.add('hg-fullscreen');rWorkshop(a)}
+  else{document.body.classList.remove('hg-fullscreen');
+  if(page==='skill')rSkill(a);else if(page==='roadmap')rRoad(a);else if(page==='missions')rMissions(a);else if(page==='achievements')rAch(a);else if(page==='games')rGames(a);else if(page==='portfolio')rPortfolio(a);else if(page==='tools')rTools(a);else if(page==='resources'){rRes(a);rProjects()}}}
 
 function rDash(a){const x=xp(),l=lvl(x),dn=done.size,ddone=getDailyDone(),dty=getDailyType(),ti=getActiveTitle(l),fr=getActiveFrame(l),pct=lvlPct(x),nxLvl=l<LVLS.length-1?LVLS[l+1]:null;
   if(prevLvl<l&&prevLvl>0)levelUpShow(l);prevLvl=l;setTimeout(checkDailyLogin,500);
