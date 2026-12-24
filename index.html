@@ -1157,14 +1157,14 @@ function startBoss(bid){const boss=BOSSES.find(b=>b.id===bid);if(!boss)return;
 function startArena(){const l=lvl(xp());const pool=[];
   pool.push(...QUIZZES.physics,...QUIZZES.math);if(l>=2)pool.push(...QUIZZES.aviation);if(l>=4)pool.push(...QUIZZES.engineering);
   const qs=pool.sort(()=>Math.random()-.5).slice(0,8);let idx=0,score=0,tl=45,timer,aHint=false;
-  function sh(){if(idx>=qs.length){clearInterval(timer);gamesPlayed++;logAct(0,0,1);sv();const pct=Math.round(score/qs.length*100);if(pct>=80)confetti();
+  function sh(){const gb=document.querySelector('.game-box');if(!gb){clearInterval(timer);return}if(idx>=qs.length){clearInterval(timer);gamesPlayed++;logAct(0,0,1);sv();const pct=Math.round(score/qs.length*100);if(pct>=80)confetti();
     const prev=records.arena,isNew=prev===undefined||score>prev;if(isNew&&score>0)records.arena=score;
-    document.querySelector('.game-box').innerHTML='<button class="game-close" onclick="this.closest(\'.game-overlay\').remove();render()">\u2715</button>'+
+    gb.innerHTML='<button class="game-close" onclick="this.closest(\'.game-overlay\').remove();render()">\u2715</button>'+
       '<h2>\u2694\uFE0F Випробування</h2><div class="game-score"><div class="gs">'+score+'/'+qs.length+'</div><p>'+(pct>=80?'\u{1F31F} Відмінний результат!':'Непогано! Спробуй ще')+'</p>'+
       (isNew&&score>0?'<p style="color:var(--yel);font-weight:800;font-size:14px">\u{1F3C5} НОВИЙ РЕКОРД!</p>':'')+
       (prev!==undefined&&!isNew?'<p style="color:var(--txm);font-size:11px">\u{1F3C5} Рекорд: '+prev+'/8</p>':'')+'</div>'+
       '<button class="game-next" onclick="this.closest(\'.game-overlay\').remove();render()">OK</button>';return}
-    const q=qs[idx];document.querySelector('.game-box').innerHTML='<button class="game-close" onclick="clearInterval(window._at);this.closest(\'.game-overlay\').remove()">\u2715</button>'+
+    const q=qs[idx];gb.innerHTML='<button class="game-close" onclick="clearInterval(window._at);this.closest(\'.game-overlay\').remove()">\u2715</button>'+
       '<h2>\u2694\uFE0F Випробування</h2><div class="game-timer"><span class="gl">'+(idx+1)+'/8</span><span class="gt" id="atm">'+tl+'с</span></div>'+
       '<div class="game-q">'+q.q+'</div><div class="game-opts">'+q.o.map((o,i)=>'<button class="game-opt" data-i="'+i+'" onclick="aa('+i+','+q.a+')">'+o+'</button>').join('')+'</div>'+
       '<button class="hint-btn" onclick="aHintUse('+q.a+')">\u{1F4A1} Підказка</button>'}
