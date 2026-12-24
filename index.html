@@ -2542,7 +2542,7 @@ function hgDrw(){
 function hgTutorial(){
   const steps=[
     {icon:'🎮',title:'Ласкаво просимо в SkyPath!',text:'Це не звичайна гра — це <b>тренажер майбутнього авіаінженера</b>! Ти стажер у конструкторському бюро. Твоя мета: вивчити 5 напрямків і побудувати свій літак з нуля.'},
-    {icon:'🕹️',title:'Як рухатися',text:'<kbd>W</kbd><kbd>S</kbd> — рух вперед/назад<br><kbd>A</kbd><kbd>D</kbd> — повороти<br><kbd>E</kbd> — взаємодія з об\'єктом<br><kbd>Esc</kbd> — меню паузи<br><br>На телефоні: торкнись екрану — персонаж рухається до точки дотику'},
+    {icon:'🕹️',title:'Як рухатися',text:'<kbd>W</kbd><kbd>S</kbd> — рух вперед/назад<br><kbd>A</kbd><kbd>D</kbd> — повороти<br><kbd>E</kbd> — взаємодія з об\'єктом<br><kbd>Esc</kbd> — меню паузи<br><br>На телефоні: джойстик зліва для руху, кнопка <b>E</b> справа для взаємодії, <b>☰</b> — меню'},
     {icon:'👥',title:'Знайди інструкторів!',text:'В ангарі є <b>5 кольорових NPC</b> — кожен навчає свого:<br>🟢 Фізика &nbsp; 🟠 Інженерія &nbsp; 🟣 Програмування<br>🔵 Математика &nbsp; 🩷 Мови<br><br>Підійди впритул і натисни <kbd>E</kbd>, щоб поговорити.'},
     {icon:'📖',title:'Як вчитися',text:'<b>1.</b> Поговори з NPC → натисни «Перейти до завдань»<br><b>2.</b> Розкрий тему та натисни 📖 — відкриється урок<br><b>3.</b> <u>Прочитай/подивись матеріал</u>, потім став ✓<br><b>4.</b> Коли всі теми фази готові — складай іспит<br><br><span style="color:var(--yel)">⚠️ Не став галочки без вивчення — на іспиті треба відповідати!</span>'},
     {icon:'✈️',title:'Збирай літак',text:'Кожна навичка = частина літака. Натисни на <b style="color:var(--cyan)">літак в центрі ангару</b> щоб побачити прогрес збірки. Коли всі навички на 100% — літак готовий!'},
@@ -2590,7 +2590,7 @@ function hgSecretRoom(){
       <div style="font-size:13px;color:#dde0f0;margin-top:4px">${b.a}</div>
       <div style="font-size:11px;color:var(--grn);margin-top:6px">+${b.xp} XP бонус!</div>
     </div>
-    <button id="secBtn" onclick="document.getElementById('secAns').style.display='block';this.style.display='none';pomoXP+=${b.xp};sv();sfxLvl()" style="width:100%;padding:11px;background:linear-gradient(135deg,rgba(255,230,0,.15),rgba(255,230,0,.05));border:1px solid rgba(255,230,0,.3);border-radius:8px;color:#ffe600;font-weight:800;font-size:12px;cursor:pointer;font-family:var(--fd)">Показати відповідь</button>
+    <button id="secBtn" onclick="document.getElementById('secAns').style.display='block';this.style.display='none';pomoXP+=${b.xp};logAct(${b.xp},0,0);sv();sfxLvl()" style="width:100%;padding:11px;background:linear-gradient(135deg,rgba(255,230,0,.15),rgba(255,230,0,.05));border:1px solid rgba(255,230,0,.3);border-radius:8px;color:#ffe600;font-weight:800;font-size:12px;cursor:pointer;font-family:var(--fd)">Показати відповідь</button>
   </div>`;
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})
 }
@@ -2627,7 +2627,7 @@ function hgAssembly(){
     })
   }
   function gp(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(460/r.width),(e.clientY-r.top)*(320/r.height)]}
-  function tryPlace(){if(drag!==null){const p=parts[drag];if(Math.abs(p.sx-p.tx)<35&&Math.abs(p.sy-p.ty)<35){p.placed=true;p.sx=p.tx;p.sy=p.ty;placed++;sfxOk();document.getElementById('asmMsg').textContent=placed+'/'+parts.length+' на місці';if(placed===parts.length){document.getElementById('asmMsg').innerHTML='<span style="color:var(--grn);font-weight:800">✅ Літак зібраний! +50 XP</span>';logAct(50,0,0);gamesPlayed++;logAct(0,0,1);sfxWin()}}drag=null;cv.style.cursor='grab';draw()}}
+  function tryPlace(){if(drag!==null){const p=parts[drag];if(Math.abs(p.sx-p.tx)<35&&Math.abs(p.sy-p.ty)<35){p.placed=true;p.sx=p.tx;p.sy=p.ty;placed++;sfxOk();document.getElementById('asmMsg').textContent=placed+'/'+parts.length+' на місці';if(placed===parts.length){document.getElementById('asmMsg').innerHTML='<span style="color:var(--grn);font-weight:800">✅ Літак зібраний! +50 XP</span><br><button onclick="this.closest(\'.game-overlay\').remove();render();updNav()" style="margin-top:8px;padding:8px 24px;background:linear-gradient(135deg,rgba(57,255,20,.15),rgba(57,255,20,.05));border:1px solid rgba(57,255,20,.3);border-radius:8px;color:var(--grn);font-weight:800;font-size:12px;cursor:pointer;font-family:var(--fd)">Круто!</button>';logAct(50,0,0);gamesPlayed++;logAct(0,0,1);sv();sfxWin()}}drag=null;cv.style.cursor='grab';draw()}}
   cv.onmousedown=e=>{const[mx,my]=gp(e);for(let i=parts.length-1;i>=0;i--){const p=parts[i];if(!p.placed&&Math.abs(mx-p.sx)<p.w/2&&Math.abs(my-p.sy)<p.h/2){drag=i;ox=mx-p.sx;oy=my-p.sy;cv.style.cursor='grabbing';break}}};
   cv.onmousemove=e=>{if(drag===null)return;const[mx,my]=gp(e);parts[drag].sx=mx-ox;parts[drag].sy=my-oy;draw()};
   cv.onmouseup=tryPlace;
@@ -3240,8 +3240,8 @@ function showJournal(){
 function renderJournalList(){if(!journal.length)return'<div style="text-align:center;color:var(--txm);font-size:12px;padding:20px">Поки що порожньо. Додай перший запис!</div>';
   return journal.slice().reverse().map((e,i)=>`<div class="jrn-entry">
   <div class="jrn-date">${e.date}</div>
-  <h4>${e.title}</h4>
-  <div class="jrn-body">${e.plan?'<b>План:</b> '+e.plan+'<br>':''}${e.result?'<b>Результат:</b> '+e.result+'<br>':''}${e.learned?'<b>Висновок:</b> '+e.learned:''}</div>
+  <h4>${esc(e.title)}</h4>
+  <div class="jrn-body">${e.plan?'<b>План:</b> '+esc(e.plan)+'<br>':''}${e.result?'<b>Результат:</b> '+esc(e.result)+'<br>':''}${e.learned?'<b>Висновок:</b> '+esc(e.learned):''}</div>
   <button style="margin-top:6px;background:none;border:1px solid var(--brd);color:var(--pink);border-radius:6px;padding:3px 10px;font-size:10px;cursor:pointer" onclick="delJournal(${journal.length-1-i})">Видалити</button>
   </div>`).join('')}
 
