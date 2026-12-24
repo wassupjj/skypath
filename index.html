@@ -523,6 +523,11 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
 .hg-loading-sub{font-size:12px;color:var(--txm);font-family:var(--fd);letter-spacing:4px;text-transform:uppercase}
 .hg-loading-bar{width:200px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
 .hg-loading-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:2px;transition:width .3s}
+.hg-touch-joy{position:absolute;bottom:30px;left:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);z-index:52;touch-action:none;display:none}
+.hg-touch-stick{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(0,229,255,.25);border:2px solid rgba(0,229,255,.5);pointer-events:none}
+.hg-touch-btn{position:absolute;bottom:40px;right:30px;width:64px;height:64px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.4);z-index:52;display:none;align-items:center;justify-content:center;font-size:24px;color:var(--cyan);font-weight:900;touch-action:none;user-select:none}
+.hg-touch-btn.esc{bottom:40px;right:106px;width:48px;height:48px;font-size:14px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:var(--txm)}
+@media(pointer:coarse){.hg-touch-joy,.hg-touch-btn{display:flex}.hg-keys{display:none!important}}
 .hg-loading-tip{font-size:11px;color:var(--txd);font-family:var(--f);max-width:300px;text-align:center;line-height:1.5;margin-top:10px}
 @keyframes hg-pulse{0%,100%{opacity:.6}50%{opacity:1}}
 .hg-loading-dots{animation:hg-pulse 1.5s ease-in-out infinite;color:var(--cyan);font-size:14px}
@@ -2299,10 +2304,36 @@ function hgInit(){
   window.addEventListener('keydown',hgKD);window.addEventListener('keyup',hgKU);
   const onResize=()=>{const rw=window.innerWidth,rh=window.innerHeight;camera.aspect=rw/rh;camera.updateProjectionMatrix();renderer.setSize(rw,rh)};
   window.addEventListener('resize',onResize);hg3.onResize=onResize;
+  // Mobile touch controls
+  const isMobile='ontouchstart'in window||navigator.maxTouchPoints>0;
+  if(isMobile){
+    const joy=document.createElement('div');joy.className='hg-touch-joy';
+    const stick=document.createElement('div');stick.className='hg-touch-stick';joy.appendChild(stick);
+    wrap.appendChild(joy);
+    const actBtn=document.createElement('div');actBtn.className='hg-touch-btn';actBtn.textContent='E';wrap.appendChild(actBtn);
+    const escBtn=document.createElement('div');escBtn.className='hg-touch-btn esc';escBtn.textContent='☰';wrap.appendChild(escBtn);
+    let joyId=null;
+    joy.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];joyId=t.identifier;hgJoyMove(joy,stick,t)},{passive:false});
+    joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier===joyId)hgJoyMove(joy,stick,t)}},{passive:false});
+    const joyEnd=e=>{for(const t of e.changedTouches){if(t.identifier===joyId){joyId=null;stick.style.transform='';hgKeys.w=false;hgKeys.s=false;hgKeys.a=false;hgKeys.d=false}}};
+    joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
+    actBtn.addEventListener('touchstart',e=>{e.preventDefault();if(hgNear)hgAct(hgNear);else sfxClick()},{passive:false});
+    escBtn.addEventListener('touchstart',e=>{e.preventDefault();hgPauseMenu()},{passive:false});
+  }
   hgLoadProg(100);
   setTimeout(hgHideLoading,300);
   hgRAF=requestAnimationFrame(hgTick);
   setTimeout(sfxAmbStart,500)
+}
+function hgJoyMove(joy,stick,t){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=t.clientX-cx,dy=t.clientY-cy;
+  const len=Math.hypot(dx,dy),maxR=50;
+  if(len>maxR){dx=dx/len*maxR;dy=dy/len*maxR}
+  stick.style.transform=`translate(${dx}px,${dy}px)`;
+  const deadzone=12;
+  hgKeys.w=dy<-deadzone;hgKeys.s=dy>deadzone;
+  hgKeys.a=dx<-deadzone;hgKeys.d=dx>deadzone;
 }
 function hgStop(){
   hgOn=false;if(hgRAF){cancelAnimationFrame(hgRAF);hgRAF=null}
