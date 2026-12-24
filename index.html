@@ -623,6 +623,27 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
 .tz-form textarea{height:50px;resize:vertical}
 .tz-preview{background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.2);border-radius:var(--rad);padding:14px;margin-top:12px;font-size:12px;line-height:1.6}
 .tz-preview h4{font-family:var(--fd);margin-bottom:8px}
+
+.lesson-box{background:var(--bg1);border:1px solid var(--brd);border-radius:var(--rad);padding:24px 20px 20px;max-width:520px;width:94%;max-height:85vh;overflow-y:auto;position:relative;font-size:13px;line-height:1.7;color:var(--tx)}
+.lesson-box h2{font-family:var(--fd);font-size:18px;margin-bottom:12px;color:var(--cyan)}
+.lesson-box h3{font-family:var(--fd);font-size:14px;margin:14px 0 6px;color:var(--yel)}
+.lesson-box p{margin:6px 0}
+.lesson-box ul{margin:4px 0 8px 18px;padding:0}
+.lesson-box li{margin:3px 0}
+.lesson-box b{color:var(--cyan)}
+.il-eq{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:8px;padding:10px 14px;text-align:center;font-size:18px;font-weight:800;font-family:var(--fd);color:var(--yel);margin:10px 0;letter-spacing:1px}
+.il-hint{background:rgba(255,230,0,.06);border-left:3px solid var(--yel);padding:8px 12px;margin:10px 0;font-size:11px;color:var(--yel);border-radius:0 6px 6px 0}
+.il-sp2{background:rgba(191,95,255,.08);border-left:3px solid var(--pur);padding:8px 12px;margin:10px 0;font-size:11px;color:var(--pur);border-radius:0 6px 6px 0}
+.il-term{display:inline-block;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);border-radius:4px;padding:2px 8px;margin:2px;font-size:11px;font-weight:700}
+.sim-wrap{background:rgba(0,0,0,.3);border:1px solid var(--brd);border-radius:8px;padding:12px;margin:12px 0}
+.sim-wrap label{font-size:11px;color:var(--txm);display:block;margin:6px 0 2px}
+.sim-wrap input[type=range]{width:100%;accent-color:var(--cyan);margin:4px 0}
+.sim-out{font-family:var(--fd);font-size:14px;color:var(--grn);text-align:center;margin:8px 0;font-weight:700}
+.sim-bar{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:80px;margin:8px 0}
+.sim-bar div{width:60px;border-radius:4px 4px 0 0;transition:height .3s;text-align:center;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.il-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.il-grid div{background:rgba(255,255,255,.03);border:1px solid var(--brd);border-radius:6px;padding:6px 8px;font-size:11px}
+.il-next{display:block;width:100%;margin-top:14px;padding:10px;background:linear-gradient(135deg,rgba(0,229,255,.12),rgba(0,229,255,.04));border:1px solid rgba(0,229,255,.25);border-radius:8px;color:var(--cyan);font-weight:800;font-size:13px;cursor:pointer;font-family:var(--fd);text-align:center}
 </style>
 </head>
 <body>
@@ -1235,6 +1256,414 @@ function startSeason(s){const qs=[...s.qs].sort(()=>Math.random()-.5);let idx=0,
       '<div class="game-q">'+q.q+'</div><div class="game-opts">'+q.o.map((o,i)=>'<button class="game-opt" onclick="seA('+i+','+q.a+')">'+o+'</button>').join('')+'</div>'}
   window.seA=function(p,c){document.querySelectorAll('.game-opt').forEach((o,i)=>{o.classList.add('disabled');if(i===c)o.classList.add('correct');if(i===p&&i!==c)o.classList.add('wrong')});if(p===c){score++;sfxOk()}else{sfxErr()}setTimeout(()=>{idx++;sh()},600)};
   const ov=document.createElement('div');ov.className='game-overlay';ov.innerHTML='<div class="game-box"></div>';document.body.appendChild(ov);sh()}
+
+
+// INLINE LESSONS & INTERACTIVE SIMULATORS
+const IL={
+// ──── PHYSICS ────
+fspa:{t:'4 сили на літак',c:`<p>Кожен літак у повітрі відчуває рівно <b>4 сили</b>:</p>
+<div class="il-grid">
+<div>↑ <b style="color:var(--grn)">Lift</b><br>Підйомна сила — крило створює різницю тиску</div>
+<div>↓ <b style="color:var(--pink)">Weight</b><br>Вага — гравітація тягне вниз: W = mg</div>
+<div>→ <b style="color:var(--yel)">Thrust</b><br>Тяга — двигун штовхає вперед</div>
+<div>← <b style="color:var(--pur)">Drag</b><br>Опір — повітря гальмує рух</div>
+</div>
+<div class="il-eq">Lift = Weight → горизонтальний політ<br>Thrust = Drag → постійна швидкість</div>
+<div class="sim-wrap"><b>Симулятор: Баланс сил</b>
+<label>Тяга двигуна: <span id="simThr">50</span>%</label>
+<input type="range" min="0" max="100" value="50" oninput="simForces(this.value)">
+<svg id="simForceSvg" viewBox="0 0 400 200" style="width:100%;margin:8px 0">
+<rect x="160" y="70" width="80" height="40" rx="8" fill="rgba(0,229,255,.15)" stroke="var(--cyan)" stroke-width="1.5"/>
+<text x="200" y="95" text-anchor="middle" fill="var(--cyan)" font-size="12" font-weight="800">✈️</text>
+<line id="fThrust" x1="160" y1="90" x2="110" y2="90" stroke="var(--yel)" stroke-width="3" marker-end="url(#arF)"/>
+<line id="fDrag" x1="240" y1="90" x2="290" y2="90" stroke="var(--pur)" stroke-width="3" marker-end="url(#arF)"/>
+<line id="fLift" x1="200" y1="70" x2="200" y2="30" stroke="var(--grn)" stroke-width="3" marker-end="url(#arF)"/>
+<line id="fWeight" x1="200" y1="110" x2="200" y2="150" stroke="var(--pink)" stroke-width="3" marker-end="url(#arF)"/>
+<defs><marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10" fill="context-stroke"/></marker></defs>
+<text id="fThrL" x="90" y="85" text-anchor="end" fill="var(--yel)" font-size="10" font-weight="700">Тяга</text>
+<text id="fDrgL" x="310" y="85" fill="var(--pur)" font-size="10" font-weight="700">Опір</text>
+<text x="200" y="22" text-anchor="middle" fill="var(--grn)" font-size="10" font-weight="700">Lift</text>
+<text x="200" y="165" text-anchor="middle" fill="var(--pink)" font-size="10" font-weight="700">Вага</text>
+</svg>
+<div class="sim-out" id="simForceOut">Рівновага — рівномірний політ</div>
+</div>
+<div class="il-sp2">🎮 В SimplePlanes ти бачиш ці сили на панелі приладів! Спробуй зменшити тягу до 0 — Drag переважає і літак гальмує.</div>`},
+
+fspb:{t:'Зрив потоку (Stall)',c:`<p><b>Кут атаки (AoA)</b> — кут між хордою крила і напрямком набігаючого потоку.</p>
+<div class="sim-wrap"><b>Симулятор: Кут атаки</b>
+<label>Кут атаки: <span id="simAoaVal">5</span>°</label>
+<input type="range" min="0" max="35" value="5" oninput="simAoA(this.value)">
+<svg id="simAoaSvg" viewBox="0 0 400 180" style="width:100%">
+<defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(0,229,255,.05)"/><stop offset="1" stop-color="rgba(0,229,255,.2)"/></linearGradient></defs>
+<g id="aoaWing" transform="rotate(0,200,100)">
+<ellipse cx="200" cy="100" rx="100" ry="12" fill="url(#wg)" stroke="var(--cyan)" stroke-width="1.5"/>
+<line x1="100" y1="100" x2="300" y2="100" stroke="rgba(255,230,0,.3)" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+<g id="aoaFlow">
+<line x1="30" y1="70" x2="120" y2="70" stroke="rgba(57,255,20,.4)" stroke-width="1.5"/>
+<line x1="30" y1="90" x2="120" y2="90" stroke="rgba(57,255,20,.4)" stroke-width="1.5"/>
+<line x1="30" y1="110" x2="120" y2="110" stroke="rgba(57,255,20,.4)" stroke-width="1.5"/>
+<line x1="30" y1="130" x2="120" y2="130" stroke="rgba(57,255,20,.4)" stroke-width="1.5"/>
+</g>
+<line id="aoaLift" x1="200" y1="88" x2="200" y2="40" stroke="var(--grn)" stroke-width="3" marker-end="url(#arF)"/>
+<text id="aoaLiftTxt" x="215" y="50" fill="var(--grn)" font-size="11" font-weight="700">Lift</text>
+<text id="aoaWarn" x="200" y="170" text-anchor="middle" fill="var(--pink)" font-size="13" font-weight="800" opacity="0">⚠️ STALL!</text>
+</svg>
+<div class="sim-out" id="simAoaOut">Cl = 0.5 — нормальний політ</div>
+</div>
+<div class="il-hint">⚠️ Критичний кут: 15–25° для звичайних крил. Су-27 з наплавами LERX витримує 30°+ завдяки вихровому ефекту!</div>
+<div class="il-sp2">🎮 В SP2: різко потягни штурвал на себе → stall warning → ніс падає вниз. Спробуй на своєму Су-27!</div>`},
+
+f1a:{t:'Кінематика: як описати рух',c:`<p><b>Кінематика</b> — це мова руху. Три головні величини:</p>
+<div class="il-grid">
+<div><b>s</b> — шлях<br>в метрах (м)</div>
+<div><b>v</b> — швидкість<br>в м/с</div>
+<div><b>a</b> — прискорення<br>в м/с²</div>
+<div><b>t</b> — час<br>в секундах (с)</div>
+</div>
+<div class="il-eq">v = v₀ + at &nbsp;&nbsp;|&nbsp;&nbsp; s = v₀t + ½at²</div>
+<h3>Приклад: зліт Boeing 737</h3>
+<p>Розгін з 0 до 250 км/г (~70 м/с) за ≈30 с:</p>
+<div class="il-eq">a = Δv/Δt = 70/30 ≈ 2.3 м/с²<br>s = ½ × 2.3 × 30² ≈ 1035 м</div>
+<p>Тобто злітна смуга має бути мінімум ~1 км!</p>
+<div class="il-sp2">🎮 В SP2 подивись довжину розбігу свого Су-27 — вона залежить від тяги і маси літака.</div>`},
+
+f2a:{t:'3 закони Ньютона',c:`<h3>1-й закон: Інерція</h3>
+<p>Тіло зберігає свій стан руху, поки на нього не подіє сила.</p>
+<h3>2-й закон: F = ma</h3>
+<p>Сила = маса × прискорення. <b>Головна формула механіки!</b></p>
+<div class="sim-wrap"><b>Калькулятор F = ma</b>
+<label>Сила F: <span id="simFval">50</span> Н</label>
+<input type="range" min="1" max="200" value="50" oninput="simFma()" id="simF">
+<label>Маса m: <span id="simMval">10</span> кг</label>
+<input type="range" min="1" max="100" value="10" oninput="simFma()" id="simM">
+<div class="sim-out" id="simFmaOut">a = 5.0 м/с²</div>
+<div style="font-size:10px;color:var(--txm);text-align:center">Для порівняння: g ≈ 9.8 м/с² (вільне падіння)</div>
+</div>
+<h3>3-й закон: Дія = Протидія</h3>
+<p>Газ вилітає з двигуна назад → літак летить вперед. Це принцип <b>реактивного руху</b>!</p>
+<div class="il-sp2">🎮 В SP2: більше тяги двигуна = більша сила = швидше прискорення. Але і маса літака впливає!</div>`},
+
+f3a:{t:'Кінетична і потенціальна енергія',c:`<p><b>Енергія</b> — здатність виконувати роботу. Два основні типи:</p>
+<div class="il-grid">
+<div><b style="color:var(--yel)">KE = ½mv²</b><br>Кінетична — енергія руху</div>
+<div><b style="color:var(--grn)">PE = mgh</b><br>Потенціальна — енергія висоти</div>
+</div>
+<div class="il-eq">KE + PE = const (збереження енергії)</div>
+<div class="sim-wrap"><b>Симулятор: Збереження енергії</b>
+<label>Висота літака: <span id="simHval">5000</span> м</label>
+<input type="range" min="0" max="10000" value="5000" oninput="simEnergy(this.value)">
+<div class="sim-bar">
+<div id="simKE" style="width:60px;height:40px;background:var(--yel)">KE</div>
+<div id="simPE" style="width:60px;height:40px;background:var(--grn)">PE</div>
+</div>
+<div class="sim-out" id="simEnergyOut">KE: 50% | PE: 50%</div>
+</div>
+<div class="il-hint">Пікірування: PE → KE (висота → швидкість). Набір висоти: KE → PE (швидкість → висота).</div>
+<div class="il-sp2">🎮 В SP2: коли пікіруєш — швидкість зростає. Коли набираєш висоту — падає. Це і є збереження енергії!</div>`},
+
+f10a:{t:'Вектори: напрям має значення',c:`<p><b>Вектор</b> — величина з напрямком. Швидкість, сила, прискорення — все вектори.</p>
+<h3>Додавання векторів</h3>
+<p>Два вектори додаються за правилом паралелограма або "хвіст до голови".</p>
+<div class="il-eq">|R| = √(Fx² + Fy²)</div>
+<h3>Розклад сил на крилі</h3>
+<p>Аеродинамічна сила розкладається на:</p>
+<ul><li><b>Lift</b> — перпендикулярно до потоку</li><li><b>Drag</b> — паралельно потоку</li></ul>
+<div class="il-sp2">🎮 В SP2: коли літак у крені, Lift нахиляється → горизонтальна складова повертає літак!</div>`},
+
+f12a:{t:'Електрика: закон Ома',c:`<p><b>Закон Ома</b> — основа електрики:</p>
+<div class="il-eq">V = I × R</div>
+<div class="il-grid">
+<div><b>V</b> (Вольт) — напруга<br>"тиск" електронів</div>
+<div><b>I</b> (Ампер) — струм<br>"потік" електронів</div>
+<div><b>R</b> (Ом) — опір<br>"труба" для потоку</div>
+<div><b>P</b> (Ватт) — потужність<br>P = V × I</div>
+</div>
+<div class="il-hint">Аналогія: V = тиск води, I = потік води, R = товщина труби.</div>
+<p><b>Для Arduino:</b> LED потребує резистор щоб обмежити струм. Без нього — LED згорить!</p>
+<div class="il-eq">R = (5В - 2В) / 0.02А = 150 Ом</div>`},
+
+// ──── MATH ────
+m1a:{t:'Лінійні рівняння',c:`<p><b>Лінійне рівняння</b> — рівняння першого степеня: змінна без квадратів.</p>
+<div class="il-eq">ax + b = c &nbsp;→&nbsp; x = (c - b) / a</div>
+<h3>Алгоритм розв\'язування:</h3>
+<ol><li>Перенести числа в один бік, x — в інший</li><li>Знак змінюється при переносі!</li><li>Поділити обидві сторони на коефіцієнт при x</li></ol>
+<h3>Приклад:</h3>
+<div class="il-eq">3x + 7 = 22<br>3x = 22 - 7 = 15<br>x = 15/3 = 5 ✓</div>
+<div class="il-hint">Перевірка: підстав відповідь назад! 3×5 + 7 = 22 ✓</div>`},
+
+m1c:{t:'Дискримінант квадратного рівняння',c:`<div class="il-eq">ax² + bx + c = 0</div>
+<p><b>Дискримінант</b> визначає кількість розв\'язків:</p>
+<div class="il-eq">D = b² - 4ac</div>
+<div class="il-grid">
+<div><b>D > 0</b><br>2 корені</div>
+<div><b>D = 0</b><br>1 корінь</div>
+<div><b>D < 0</b><br>Немає коренів</div>
+<div><b>Формула</b><br>x = (-b ± √D) / 2a</div>
+</div>
+<h3>Приклад: x² - 5x + 6 = 0</h3>
+<div class="il-eq">D = 25 - 24 = 1 > 0<br>x₁ = (5+1)/2 = 3<br>x₂ = (5-1)/2 = 2</div>`},
+
+m2a:{t:'Трикутники: основи',c:`<h3>Теорема Піфагора</h3>
+<div class="il-eq">a² + b² = c²</div>
+<p>Працює тільки для <b>прямокутних</b> трикутників! c — гіпотенуза (найдовша сторона).</p>
+<h3>Площа трикутника</h3>
+<div class="il-eq">S = ½ × основа × висота</div>
+<h3>Сума кутів</h3>
+<div class="il-eq">α + β + γ = 180°</div>
+<div class="il-sp2">✈️ Трикутники в авіації: стрілоподібне крило — це трикутник! Кут стрілоподібності впливає на швидкісні характеристики.</div>`},
+
+m3a:{t:'Тригонометрія: sin, cos, tan',c:`<p>В прямокутному трикутнику:</p>
+<div class="il-grid">
+<div><b>sin α</b> = протилежний / гіпотенуза</div>
+<div><b>cos α</b> = прилеглий / гіпотенуза</div>
+<div><b>tan α</b> = протилежний / прилеглий</div>
+<div><b>sin²α + cos²α = 1</b> (завжди!)</div>
+</div>
+<div class="sim-wrap"><b>Одиничне коло</b>
+<label>Кут: <span id="simAngVal">45</span>°</label>
+<input type="range" min="0" max="360" value="45" oninput="simCircle(this.value)">
+<svg id="simCircSvg" viewBox="0 0 300 200" style="width:100%">
+<line x1="30" y1="100" x2="270" y2="100" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+<line x1="150" y1="10" x2="150" y2="190" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+<circle cx="150" cy="100" r="80" fill="none" stroke="rgba(0,229,255,.2)" stroke-width="1"/>
+<line id="circRad" x1="150" y1="100" x2="207" y2="43" stroke="var(--cyan)" stroke-width="2"/>
+<line id="circCos" x1="150" y1="100" x2="207" y2="100" stroke="var(--yel)" stroke-width="2"/>
+<line id="circSin" x1="207" y1="100" x2="207" y2="43" stroke="var(--grn)" stroke-width="2"/>
+<circle id="circDot" cx="207" cy="43" r="4" fill="var(--cyan)"/>
+<text id="circCosT" x="178" y="115" fill="var(--yel)" font-size="11" font-weight="700">cos</text>
+<text id="circSinT" x="212" y="75" fill="var(--grn)" font-size="11" font-weight="700">sin</text>
+</svg>
+<div class="sim-out" id="simCircOut">sin 45° = 0.71 | cos 45° = 0.71</div>
+</div>
+<div class="il-sp2">✈️ Кут набору висоти = arctan(вертикальна швидкість / горизонтальна). Тригонометрія скрізь!</div>`},
+
+m10a:{t:'Відсотки і пропорції',c:`<div class="il-eq">a% від X = X × a/100</div>
+<h3>Три типи задач:</h3>
+<ol><li><b>Знайти відсоток:</b> 20% від 150 = 150 × 0.20 = 30</li>
+<li><b>Скільки відсотків:</b> 30 від 150 = 30/150 × 100 = 20%</li>
+<li><b>Знайти ціле:</b> 30 це 20% від ? → 30/0.20 = 150</li></ol>
+<div class="il-hint">Пропорція: a/b = c/d → a×d = b×c (хрест-навхрест)</div>
+<div class="il-sp2">✈️ ККД двигуна: турбофан ~35-40%, поршневий ~25-30%. Решта енергії палива → тепло!</div>`},
+
+m11a:{t:'Графіки функцій',c:`<h3>Лінійна: y = kx + b</h3>
+<div class="il-grid">
+<div><b>k</b> — нахил<br>k > 0: зростає<br>k < 0: спадає</div>
+<div><b>b</b> — перетин з Y<br>Де графік перетинає вісь Y</div>
+</div>
+<h3>Квадратична: y = ax² + bx + c</h3>
+<p>Парабола! a > 0 → вітки вгору, a < 0 → вниз.</p>
+<div class="il-eq">Вершина: x = -b/(2a)</div>
+<div class="il-sp2">✈️ Траєкторія снаряда — парабола! В SP2 бомба падає по параболі: y = -½gt² + v₀t</div>
+<div class="il-hint">Спробуй Desmos (desmos.com/calculator) — інтерактивні графіки з повзунками!</div>`},
+
+// ──── ENGINEERING ────
+e1a:{t:'Fusion 360: початок',c:`<p><b>Fusion 360</b> — професійна CAD програма від Autodesk. <b>Безкоштовна для студентів!</b></p>
+<h3>Як отримати:</h3>
+<ol><li>Зайди на autodesk.com/education</li><li>Створи акаунт з .edu поштою або шкільним підтвердженням</li><li>Скачай Fusion 360 (безкоштовно на 1 рік, подовжується)</li></ol>
+<h3>Перші кроки:</h3>
+<ul><li><b>Sketch</b> — 2D креслення (лінії, кола, дуги)</li><li><b>Extrude</b> — витягни 2D в 3D</li><li><b>Revolve</b> — обертай профіль навколо осі</li><li><b>Fillet/Chamfer</b> — заокруглення і фаски</li></ul>
+<div class="il-hint">Перший проєкт: зроби простий болт з гайкою. Sketch → Extrude → Thread. Це класичний перший CAD проєкт!</div>
+<div class="il-sp2">🎮 Спробуй змоделювати деталь свого SP2 літака в Fusion! Порівняй пропорції.</div>`},
+
+espa:{t:'Документуй свій SP2 білд',c:`<p>Справжній інженер <b>документує</b> свою роботу. Створи техпаспорт свого кращого SP2 літака!</p>
+<h3>Що записати:</h3>
+<ul><li><b>Назва і тип</b> — винищувач, транспортний, тренувальний</li>
+<li><b>Розміри</b> — розмах крила, довжина, висота</li>
+<li><b>Маса</b> — порожній і з паливом</li>
+<li><b>Двигун</b> — тип, тяга</li>
+<li><b>Льотні дані</b> — макс. швидкість, стеля, дальність</li>
+<li><b>Скріншоти</b> — 3 вигляди (спереду, збоку, зверху)</li></ul>
+<div class="il-eq">L/D = Lift / Drag — головний показник ефективності</div>
+<div class="il-hint">Порівняй свій L/D з реальним Су-27 (L/D ≈ 11.8). Як близько твій білд?</div>`},
+
+e3a:{t:'3D друк: від моделі до деталі',c:`<p><b>3D друк (FDM)</b> — шар за шаром з розплавленого пластику.</p>
+<h3>Процес:</h3>
+<ol><li><b>3D модель</b> (Fusion 360) → зберегти як .STL</li>
+<li><b>Слайсер</b> (PrusaSlicer) → нарізати на шари → .gcode</li>
+<li><b>Принтер</b> → друкує шар за шаром</li></ol>
+<h3>Ключові параметри:</h3>
+<div class="il-grid">
+<div><b>Висота шару</b><br>0.2мм — стандарт<br>0.1мм — деталізація</div>
+<div><b>Infill</b><br>15-20% — звичайний<br>100% — суцільний</div>
+<div><b>Матеріал</b><br>PLA — легкий старт<br>PETG — міцніший</div>
+<div><b>Час</b><br>Маленька деталь: 1-3 год<br>Великий проєкт: 10+ год</div>
+</div>
+<div class="il-sp2">✈️ Надрукуй модель крила свого SP2 літака! Масштаб 1:50 добре підходить для PLA.</div>`},
+
+e10a:{t:'Технічне креслення',c:`<p><b>Технічне креслення</b> — мова інженерів. 3 стандартні вигляди:</p>
+<div class="il-grid">
+<div><b>Вигляд спереду</b><br>Головний вигляд</div>
+<div><b>Вигляд зверху</b><br>План (під головним)</div>
+<div><b>Вигляд збоку</b><br>Профіль (праворуч)</div>
+<div><b>Ізометрія</b><br>3D вигляд під 30°</div>
+</div>
+<h3>Правила:</h3>
+<ul><li>Суцільна лінія — видимий контур</li><li>Пунктир — невидимий контур</li><li>Осьова лінія — вісь симетрії</li><li>Розміри в мм (завжди!)</li></ul>
+<div class="il-hint">У Fusion 360: Drawing → From Design → автоматично створить 3 вигляди з розмірами!</div>`},
+
+// ──── PROGRAMMING ────
+p1a:{t:'Від Scratch до Python',c:`<p>Ти вже знаєш Scratch — тепер час перейти на <b>Python</b>! Це та сама логіка, тільки текстом.</p>
+<div class="il-grid">
+<div><b>Scratch</b><br><code>коли натиснуто 🏁</code><br><code>повторити 10</code><br><code>рухатись 10</code></div>
+<div><b>Python</b><br><code>for i in range(10):</code><br><code>&nbsp;&nbsp;move(10)</code><br>&nbsp;</div>
+</div>
+<h3>Головні відповідності:</h3>
+<ul>
+<li>Блоки "якщо" → <code>if condition:</code></li>
+<li>Блоки "повторити" → <code>for i in range(n):</code></li>
+<li>Змінні → <code>x = 5</code></li>
+<li>Списки → <code>data = [1, 2, 3]</code></li>
+</ul>
+<div class="il-eq">print("Hello, SkyPath!")</div>
+<div class="il-hint">Встанови Python з python.org, відкрий IDLE і напиши свою першу програму!</div>`},
+
+p2a:{t:'Змінні і типи даних',c:`<p><b>Змінна</b> — іменована комірка пам\'яті:</p>
+<div class="il-eq">speed = 250 &nbsp;&nbsp;# число (int)<br>name = "Su-27" &nbsp;&nbsp;# текст (str)<br>flying = True &nbsp;&nbsp;# логіка (bool)</div>
+<h3>4 основні типи:</h3>
+<div class="il-grid">
+<div><b>int</b><br>Цілі числа<br><code>altitude = 10000</code></div>
+<div><b>float</b><br>Дробові<br><code>mach = 2.35</code></div>
+<div><b>str</b><br>Текст<br><code>pilot = "Vas"</code></div>
+<div><b>bool</b><br>True/False<br><code>gear_down = True</code></div>
+</div>
+<div class="il-hint">Python визначає тип автоматично! Не треба писати "int x = 5" як в C++.</div>`},
+
+p3a:{t:'HTML: твоя перша веб-сторінка',c:`<p><b>HTML</b> — мова розмітки веб-сторінок. Ця гра написана на HTML!</p>
+<div class="il-eq">&lt;h1&gt;Заголовок&lt;/h1&gt;<br>&lt;p&gt;Параграф тексту&lt;/p&gt;<br>&lt;img src="foto.jpg"&gt;</div>
+<h3>Структура:</h3>
+<ul>
+<li><code>&lt;html&gt;</code> — контейнер</li>
+<li><code>&lt;head&gt;</code> — метадані, стилі</li>
+<li><code>&lt;body&gt;</code> — видимий контент</li>
+</ul>
+<h3>Перший проєкт:</h3>
+<p>Створи файл <code>index.html</code>, напиши:</p>
+<div class="il-eq" style="font-size:12px;text-align:left">&lt;h1&gt;Мій авіапроєкт&lt;/h1&gt;<br>&lt;p&gt;Це сторінка про Су-27&lt;/p&gt;<br>&lt;img src="su27.jpg" width="300"&gt;</div>
+<p>Відкрий в браузері — це твій перший сайт!</p>`},
+
+// ──── LANGUAGES ────
+ln2a:{t:'20 авіаційних термінів',c:`<div class="il-grid">
+<div><span class="il-term">Fuselage</span> Фюзеляж — корпус</div>
+<div><span class="il-term">Wing</span> Крило</div>
+<div><span class="il-term">Aileron</span> Елерон — крен</div>
+<div><span class="il-term">Elevator</span> Руль висоти — тангаж</div>
+<div><span class="il-term">Rudder</span> Руль напрямку — рискання</div>
+<div><span class="il-term">Flap</span> Закрилок — додатковий Lift</div>
+<div><span class="il-term">Landing gear</span> Шасі</div>
+<div><span class="il-term">Cockpit</span> Кабіна пілота</div>
+<div><span class="il-term">Thrust</span> Тяга двигуна</div>
+<div><span class="il-term">Drag</span> Аеродинамічний опір</div>
+<div><span class="il-term">Lift</span> Підйомна сила</div>
+<div><span class="il-term">Stall</span> Зрив потоку</div>
+<div><span class="il-term">Mach</span> Число Маха (v/v звуку)</div>
+<div><span class="il-term">Altitude</span> Висота</div>
+<div><span class="il-term">Airspeed</span> Повітряна швидкість</div>
+<div><span class="il-term">Pitch</span> Тангаж (ніс вгору/вниз)</div>
+<div><span class="il-term">Roll</span> Крен (нахил)</div>
+<div><span class="il-term">Yaw</span> Рискання (ніс ліво/право)</div>
+<div><span class="il-term">Empennage</span> Хвостове оперення</div>
+<div><span class="il-term">Nacelle</span> Мотогондола</div>
+</div>
+<div class="il-sp2">🎮 Всі ці терміни є в SP2! Перемкни гру на англійську і вчи на практиці.</div>`},
+
+ln3a:{t:'10 німецьких авіатермінів',c:`<div class="il-grid">
+<div><span class="il-term">das Flugzeug</span> Літак</div>
+<div><span class="il-term">der Flügel</span> Крило</div>
+<div><span class="il-term">das Triebwerk</span> Двигун</div>
+<div><span class="il-term">der Rumpf</span> Фюзеляж</div>
+<div><span class="il-term">das Fahrwerk</span> Шасі</div>
+<div><span class="il-term">der Pilot</span> Пілот</div>
+<div><span class="il-term">die Landung</span> Посадка</div>
+<div><span class="il-term">der Start</span> Зліт</div>
+<div><span class="il-term">die Geschwindigkeit</span> Швидкість</div>
+<div><span class="il-term">die Höhe</span> Висота</div>
+</div>
+<div class="il-hint">Німецька авіаційна традиція потужна! Messerschmitt, Junkers, Fokker, DLR — все німецьке.</div>
+<div class="il-sp2">🇩🇪 DLR (Deutsches Zentrum für Luft- und Raumfahrt) — німецький аналог NASA. Їхній молодіжний портал: dlr.de/jugendportal</div>`},
+
+ln1a:{t:'YouTube канали для авіаінженера',c:`<h3>Топ-3 канали (англійською з субтитрами):</h3>
+<ul>
+<li><b>Real Engineering</b> — чому мости тримають, чому літаки літають, як працюють ракети. Відео по 10-15 хв, красива анімація.</li>
+<li><b>Mark Rober</b> — колишній інженер NASA. Будує божевільні пристрої. Дуже захоплюючий!</li>
+<li><b>Wendover Productions</b> — логістика авіації, чому маршрути такі, як працюють авіакомпанії.</li>
+</ul>
+<h3>Як вчити англійську через YouTube:</h3>
+<ol><li>Увімкни <b>англійські субтитри</b> (не переклад!)</li>
+<li>Не зупиняй на кожному слові — розумій по контексту</li>
+<li>Виписуй 3-5 нових слів після кожного відео</li>
+<li>Через місяць будеш розуміти 70-80% без субтитрів!</li></ol>
+<div class="il-hint">Дивись хоча б 1 відео на день. 15 хв англійської > 1 год підручника.</div>`}
+};
+
+// ──── SIMULATOR FUNCTIONS ────
+function simForces(v){
+  v=+v;document.getElementById('simThr').textContent=v;
+  const drag=50,thr=v;
+  const tl=Math.min(50,thr/2),dl=Math.min(50,drag/2);
+  document.getElementById('fThrust').setAttribute('x2',160-tl);
+  document.getElementById('fDrag').setAttribute('x2',240+dl);
+  const out=document.getElementById('simForceOut');
+  if(thr>drag+5)out.textContent='→ Тяга > Опір — літак ПРИСКОРЮЄТЬСЯ!';
+  else if(thr<drag-5)out.textContent='← Опір > Тяга — літак ГАЛЬМУЄ!';
+  else out.textContent='Рівновага — рівномірний політ';
+  out.style.color=thr>drag+5?'var(--grn)':thr<drag-5?'var(--pink)':'var(--yel)'
+}
+function simAoA(v){
+  v=+v;document.getElementById('simAoaVal').textContent=v;
+  document.getElementById('aoaWing').setAttribute('transform',`rotate(${-v},200,100)`);
+  const cl=v<=15?v*0.1:Math.max(0,1.5-(v-15)*0.08);
+  const liftH=Math.max(5,cl*40);
+  document.getElementById('aoaLift').setAttribute('y2',88-liftH);
+  document.getElementById('aoaLiftTxt').setAttribute('y',80-liftH);
+  const stall=v>15;
+  document.getElementById('aoaWarn').setAttribute('opacity',stall?'1':'0');
+  document.getElementById('aoaLift').setAttribute('stroke',stall?'var(--pink)':'var(--grn)');
+  const out=document.getElementById('simAoaOut');
+  out.textContent=stall?`⚠️ STALL! Cl = ${cl.toFixed(2)} — зрив потоку!`:`Cl = ${cl.toFixed(2)} — ${v<5?'мала підйомна сила':v<12?'нормальний політ':'наближення до критичного кута'}`;
+  out.style.color=stall?'var(--pink)':'var(--grn)'
+}
+function simFma(){
+  const f=+document.getElementById('simF').value,m=+document.getElementById('simM').value;
+  document.getElementById('simFval').textContent=f;
+  document.getElementById('simMval').textContent=m;
+  const a=(f/m).toFixed(1);
+  document.getElementById('simFmaOut').textContent=`a = ${a} м/с² ${a>9.8?'(> g! як у ракеті!)':a>5?'(половина g)':'(плавне прискорення)'}`;
+}
+function simEnergy(v){
+  v=+v;document.getElementById('simHval').textContent=v;
+  const pe=v/10000*100,ke=100-pe;
+  document.getElementById('simKE').style.height=Math.max(5,ke*0.7)+'px';
+  document.getElementById('simPE').style.height=Math.max(5,pe*0.7)+'px';
+  document.getElementById('simKE').textContent=`KE ${Math.round(ke)}%`;
+  document.getElementById('simPE').textContent=`PE ${Math.round(pe)}%`;
+  document.getElementById('simEnergyOut').textContent=v===0?'На землі: вся енергія кінетична (швидкість)':v>=9500?'Максимальна висота: вся енергія потенціальна':`KE: ${Math.round(ke)}% | PE: ${Math.round(pe)}%`;
+}
+function simCircle(v){
+  v=+v;document.getElementById('simAngVal').textContent=v;
+  const rad=v*Math.PI/180,cx=150,cy=100,r=80;
+  const px=cx+r*Math.cos(rad),py=cy-r*Math.sin(rad);
+  document.getElementById('circRad').setAttribute('x2',px);
+  document.getElementById('circRad').setAttribute('y2',py);
+  document.getElementById('circCos').setAttribute('x2',px);
+  document.getElementById('circSin').setAttribute('x1',px);
+  document.getElementById('circSin').setAttribute('y2',py);
+  document.getElementById('circDot').setAttribute('cx',px);
+  document.getElementById('circDot').setAttribute('cy',py);
+  document.getElementById('circCosT').setAttribute('x',(cx+px)/2);
+  document.getElementById('circSinT').setAttribute('x',px+5);
+  document.getElementById('circSinT').setAttribute('y',(cy+py)/2);
+  document.getElementById('simCircOut').textContent=`sin ${v}° = ${Math.sin(rad).toFixed(2)} | cos ${v}° = ${Math.cos(rad).toFixed(2)} | tan ${v}° = ${v%180===90?'∞':Math.tan(rad).toFixed(2)}`;
+}
+
+function showLesson(qid){
+  const L=IL[qid];if(!L)return false;
+  const ov=document.createElement('div');ov.className='game-overlay';
+  ov.innerHTML=`<div class="lesson-box"><button class="game-close" onclick="this.closest('.game-overlay').remove()">✕</button><h2>📖 ${L.t}</h2>${L.c}<button class="il-next" onclick="this.closest('.game-overlay').remove()">Зрозумів! Продовжити →</button></div>`;
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+  sfxOk();return true
+}
+
 
 // GAME ENGINES (compact)
 function startQuiz(cat,title){const qs=[...QUIZZES[cat]].sort(()=>Math.random()-.5).slice(0,5);let idx=0,score=0,hints=0,hUsed=false,st=Date.now();function sh(){hUsed=false;if(idx>=qs.length){const rk='quiz_'+cat,prev=records[rk],isNew=prev===undefined||score>prev;if(isNew&&score>0)records[rk]=score;gamesPlayed++;logAct(0,0,1);sv();document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>Результат!</h2><div class="game-score"><div class="gs">${score}/${qs.length}</div><p>${((Date.now()-st)/1000).toFixed(1)}с${hints?' \u2022 \u{1F4A1}'+hints:''}</p>${isNew&&score>0?'<p style="color:var(--yel);font-weight:800;font-size:14px">\u{1F3C5} НОВИЙ РЕКОРД!</p>':''}${prev!==undefined&&!isNew?'<p style="color:var(--txm);font-size:11px">\u{1F3C5} Рекорд: '+prev+'/5</p>':''}</div><button class="game-next" onclick="this.closest('.game-overlay').remove()">OK</button>`;if(score>=3)confetti();return}const q=qs[idx];document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>${title}</h2><div class="game-timer"><span class="gl">${idx+1}/${qs.length}</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" data-i="${i}" onclick="aq(${i},${q.a})">${o}</button>`).join('')}</div><button class="hint-btn" onclick="useHint(${q.a})">\u{1F4A1} Підказка (-5 XP)</button>`}window.useHint=function(correct){if(hUsed)return;hUsed=true;hints++;const opts=[...document.querySelectorAll('.game-opt')];const wrong=opts.filter(o=>+o.dataset.i!==correct);wrong.sort(()=>Math.random()-.5).slice(0,2).forEach(o=>{o.style.opacity='.15';o.style.pointerEvents='none'});document.querySelector('.hint-btn')?.setAttribute('disabled','')};window.aq=function(p,c){document.querySelectorAll('.game-opt').forEach((o,i)=>{o.classList.add('disabled');if(i===c)o.classList.add('correct');if(i===p&&i!==c)o.classList.add('wrong')});if(p===c){score++;sfxOk()}else{sfxErr()}setTimeout(()=>{idx++;sh()},700)};const ov=document.createElement('div');ov.className='game-overlay';ov.innerHTML='<div class="game-box"></div>';document.body.appendChild(ov);sh()}
@@ -2765,7 +3194,7 @@ function rSkill(a){const sk=SK.find(s=>s.id===curSk);if(!sk){nav('dashboard');re
       ${unlocked&&npcLine?npcHtml(npcLine.npc,npcLine.msg):''}
       ${unlocked?ph.tp.map(t=>{const tp=tpProg(t),io=openT===t.id,ad=tp.d===tp.t,pt=tp.d>0&&!ad,txp=t.q.reduce((s,q)=>s+q.xp,0),exo=t.q.filter(q=>done.has(q.id)).reduce((s,q)=>s+q.xp,0);
         return`<div class="tc${io?' op':''}${ad?' dn':''}"><div class="th" onclick="togT('${t.id}')"><div class="tk${ad?' f':pt?' pt':''}"></div><div class="ti"><div class="tn">${t.nm}</div><div class="td">${t.dc}</div></div><div class="txp">${exo}/${txp}</div><div class="ta">\u25B6</div></div>
-          <div class="ql"><div style="padding:8px 10px;font-size:11px;color:var(--txm);line-height:1.4;background:rgba(0,229,255,.03);border-bottom:1px solid rgba(255,255,255,.04)"><b style="color:${sk.c}">📚 ${t.nm}:</b> ${t.dc}<br><span style="font-size:10px;color:var(--txd)">Натисни 📖 — вивчи тему — потім став ✓</span></div>${t.q.map(q=>{const id=done.has(q.id);return`<div class="q"><div class="qk${id?' d':''}" onclick="doQ('${q.id}',this)" title="${id?'Скасувати':'Позначити виконаним'}"></div><div class="qi"><div class="qn${id?' x':''}">${q.nm}</div><a class="qlk" href="${q.ln}" target="_blank" rel="noopener" onclick="sfxOpen()">📖 ${q.tg} \u2192</a></div><div class="qx ${id?'dn':'pe'}">${id?'\u2713':''} ${q.xp}</div></div>`}).join('')}<div style="padding:6px 10px;font-size:10px;color:var(--yel);line-height:1.4;background:rgba(255,230,0,.03);border-top:1px solid rgba(255,230,0,.06)">⚠️ Не став галочки без вивчення! На іспиті будуть питання з цих тем.</div>${getNoteHtml(t.id)}</div></div>`}).join(''):`<div style="padding:12px;text-align:center;color:var(--txd);font-size:12px">\u{1F512} Склади іспит щоб відкрити</div>`}
+          <div class="ql"><div style="padding:8px 10px;font-size:11px;color:var(--txm);line-height:1.4;background:rgba(0,229,255,.03);border-bottom:1px solid rgba(255,255,255,.04)"><b style="color:${sk.c}">📚 ${t.nm}:</b> ${t.dc}<br><span style="font-size:10px;color:var(--txd)">Натисни 📖 — ${t.q.some(q=>IL[q.id])?'вбудований урок або':'вивчи тему —'} потім став ✓</span></div>${t.q.map(q=>{const id=done.has(q.id);return`<div class="q"><div class="qk${id?' d':''}" onclick="doQ('${q.id}',this)" title="${id?'Скасувати':'Позначити виконаним'}"></div><div class="qi"><div class="qn${id?' x':''}">${q.nm}</div><a class="qlk" href="${q.ln}" target="_blank" rel="noopener" onclick="if(showLesson('${q.id}')){event.preventDefault();return}sfxOpen()">${IL[q.id]?'📖 Урок':'📖 '+q.tg} \u2192</a></div><div class="qx ${id?'dn':'pe'}">${id?'\u2713':''} ${q.xp}</div></div>`}).join('')}<div style="padding:6px 10px;font-size:10px;color:var(--yel);line-height:1.4;background:rgba(255,230,0,.03);border-top:1px solid rgba(255,230,0,.06)">⚠️ Не став галочки без вивчення! На іспиті будуть питання з цих тем.</div>${getNoteHtml(t.id)}</div></div>`}).join(''):`<div style="padding:12px;text-align:center;color:var(--txd);font-size:12px">\u{1F512} Склади іспит щоб відкрити</div>`}
       ${ph.gate?`<div class="gate${gatePassed?' passed':''}"><div class="gi">${gatePassed?'\u2705':'\u{1F4CB}'}</div><div class="gt"><h4>${ph.gate.nm}</h4><p>${gatePassed?'Складено!':'Потрібно '+ph.gate.pass+'/'+ph.gate.qs.length+' правильних'}</p></div>${gatePassed?'<div class="gate-score">\u2713</div>':`<button onclick="startGate('${sk.id}',${pi+1})">Скласти</button>`}</div>`:''}</div>`}).join('')}</div>`}
 
 function rMissions(a){
