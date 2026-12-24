@@ -1786,17 +1786,17 @@ function hgBbl(text,color){
 function hgChar(col,isP){
   const g=new THREE.Group(),c=new THREE.Color(col);
   const mk=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;return m};
-  g.add(mk(new THREE.BoxGeometry(.6,.9,.4),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.12}),0,1.05,0));
-  g.add(mk(new THREE.BoxGeometry(.45,.45,.45),new THREE.MeshStandardMaterial({color:0xffd5a0,roughness:.9}),0,1.75,0));
-  g.add(mk(new THREE.BoxGeometry(.47,.12,.1),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.5}),0,1.78,.2));
-  [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.18,.7,.18),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.05}),s*.45,1,0)));
-  [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.22,.7,.22),new THREE.MeshStandardMaterial({color:0x1a1f2e}),s*.15,.35,0)));
-  if(isP)g.add(mk(new THREE.BoxGeometry(.5,.18,.5),new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.25}),0,2.02,0));
+  g.add(mk(new THREE.BoxGeometry(.7,1,.45),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.5}),0,1.1,0));
+  g.add(mk(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshStandardMaterial({color:0xffd5a0,roughness:.8}),0,1.85,0));
+  g.add(mk(new THREE.BoxGeometry(.52,.14,.12),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}),0,1.88,.22));
+  [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.2,.8,.2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15}),s*.5,1.05,0)));
+  [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.25,.8,.25),new THREE.MeshStandardMaterial({color:0x2a3040}),s*.18,.4,0)));
+  if(isP)g.add(mk(new THREE.BoxGeometry(.55,.2,.55),new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.4}),0,2.15,0));
   return g
 }
 function hgPlane3D(){
   const g=new THREE.Group(),pr=AIRCRAFT_PARTS.map(p=>skProg(p.skill).p),cols=[0x39ff14,0xff8c00,0xbf5fff,0x00e5ff,0xff2d95];
-  function pm(ci){const c=new THREE.Color(cols[ci]);return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.08+pr[ci]/100*.25,transparent:true,opacity:.1+pr[ci]/100*.7,wireframe:pr[ci]<70,metalness:.4,roughness:.4})}
+  function pm(ci){const c=new THREE.Color(cols[ci]);return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15+pr[ci]/100*.35,transparent:true,opacity:.3+pr[ci]/100*.7,wireframe:pr[ci]<70,metalness:.4,roughness:.4})}
   let m;
   m=new THREE.Mesh(new THREE.CylinderGeometry(.45,.35,7,12),pm(1));m.rotation.z=Math.PI/2;m.position.set(0,1.5,0);m.castShadow=true;g.add(m);
   m=new THREE.Mesh(new THREE.ConeGeometry(.35,1.5,12),pm(1));m.rotation.z=-Math.PI/2;m.position.set(4.2,1.5,0);g.add(m);
@@ -1814,59 +1814,70 @@ function hgInit(){
   const wrap=document.getElementById('hg3d');if(!wrap)return;
   wrap.innerHTML='';
   const W=wrap.clientWidth||800,H=400;
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x060a16);scene.fog=new THREE.Fog(0x060a16,18,35);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a2535);scene.fog=new THREE.Fog(0x1a2535,25,50);
   const camera=new THREE.PerspectiveCamera(55,W/H,.1,100);
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(W,H);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
   renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='auto';renderer.domElement.style.cursor='grab';
   wrap.appendChild(renderer.domElement);
   const hint=document.createElement('div');hint.id='hgHint';hint.className='hg-hint';wrap.appendChild(hint);
   const kd=document.createElement('div');kd.className='hg-keys';kd.innerHTML='WASD — рух | Миша — камера<br><kbd>E</kbd> — дія';wrap.appendChild(kd);
   const clock=new THREE.Clock();
-  // Floor
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,16),new THREE.MeshStandardMaterial({color:0x1e2545,metalness:.3,roughness:.6}));
+  // Floor — concrete hangar floor
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,16),new THREE.MeshStandardMaterial({color:0x445566,metalness:.1,roughness:.8}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  const grid=new THREE.GridHelper(24,48,0x00e5ff,0x00e5ff);grid.material.opacity=.1;grid.material.transparent=true;grid.position.y=.01;scene.add(grid);
-  // Safety lines
+  const grid=new THREE.GridHelper(24,48,0x00e5ff,0x00e5ff);grid.material.opacity=.15;grid.material.transparent=true;grid.position.y=.01;scene.add(grid);
+  // Safety lines — yellow border
   const slGeo=new THREE.EdgesGeometry(new THREE.BoxGeometry(20,.01,12));
-  const sl=new THREE.LineSegments(slGeo,new THREE.LineBasicMaterial({color:0xffc800,transparent:true,opacity:.08}));sl.position.y=.02;scene.add(sl);
-  // Walls
-  const wm=new THREE.MeshStandardMaterial({color:0x162040,metalness:.4,roughness:.5,side:THREE.DoubleSide});
+  const sl=new THREE.LineSegments(slGeo,new THREE.LineBasicMaterial({color:0xffc800,transparent:true,opacity:.25}));sl.position.y=.02;scene.add(sl);
+  // Walls — metallic hangar panels
+  const wm=new THREE.MeshStandardMaterial({color:0x3a4a60,metalness:.6,roughness:.4,side:THREE.DoubleSide});
   let w;w=new THREE.Mesh(new THREE.PlaneGeometry(24,10),wm);w.position.set(0,5,-8);scene.add(w);
   w=new THREE.Mesh(new THREE.PlaneGeometry(16,10),wm.clone());w.position.set(-12,5,0);w.rotation.y=Math.PI/2;scene.add(w);
   w=new THREE.Mesh(new THREE.PlaneGeometry(16,10),wm.clone());w.position.set(12,5,0);w.rotation.y=-Math.PI/2;scene.add(w);
-  w=new THREE.Mesh(new THREE.PlaneGeometry(24,16),new THREE.MeshStandardMaterial({color:0x080c18,side:THREE.DoubleSide}));w.rotation.x=Math.PI/2;w.position.y=10;scene.add(w);
-  // Wall panels
-  for(let i=-6;i<=6;i+=3){[-11.9,11.9].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.02,3,1.5),new THREE.MeshStandardMaterial({color:0x1a2240,metalness:.6,roughness:.4}));p.position.set(x,4,i);scene.add(p)})}
-  // Back wall rivets
-  for(let x=-10;x<=10;x+=2.5)for(let y=1;y<=9;y+=2){const r=new THREE.Mesh(new THREE.SphereGeometry(.03,4,4),new THREE.MeshStandardMaterial({color:0x2a3050,metalness:.8}));r.position.set(x,y,-7.98);scene.add(r)}
-  // SKYPATH text
-  const stl=hgLbl('S K Y P A T H','rgba(0,229,255,0.3)',5);stl.position.set(0,6,-7.5);scene.add(stl);
-  // Lighting
-  const tod=hgTOD(),aI=tod==='day'?1.2:tod==='dusk'?.7:tod==='dawn'?.8:.5;
-  scene.add(new THREE.AmbientLight(0x6688aa,aI));
-  const hl=new THREE.HemisphereLight(0x6688bb,0x1a2040,.6);scene.add(hl);
-  [-6,0,6].forEach(lx=>{
-    const sp=new THREE.SpotLight(0xffe680,2.5,25,Math.PI/4,.5,.8);sp.position.set(lx,9.5,0);sp.target.position.set(lx,0,0);sp.castShadow=true;sp.shadow.mapSize.set(512,512);scene.add(sp);scene.add(sp.target);
-    const f=new THREE.Mesh(new THREE.BoxGeometry(1,.15,.4),new THREE.MeshStandardMaterial({color:0xffe680,emissive:0xffe680,emissiveIntensity:.8}));f.position.set(lx,9.9,0);scene.add(f)
-  });
-  // Door frame
-  const df=new THREE.MeshStandardMaterial({color:0x2a3050,metalness:.7,roughness:.3});
-  let d;d=new THREE.Mesh(new THREE.BoxGeometry(.3,10,.3),df);d.position.set(-6,5,7.9);scene.add(d);
+  // Ceiling
+  w=new THREE.Mesh(new THREE.PlaneGeometry(24,16),new THREE.MeshStandardMaterial({color:0x2a3545,metalness:.4,roughness:.5,side:THREE.DoubleSide}));w.rotation.x=Math.PI/2;w.position.y=10;scene.add(w);
+  // Ceiling beams (I-beams across)
+  for(let z=-6;z<=6;z+=4){const beam=new THREE.Mesh(new THREE.BoxGeometry(24,.4,.15),new THREE.MeshStandardMaterial({color:0x556677,metalness:.7,roughness:.3}));beam.position.set(0,9.7,z);scene.add(beam)}
+  // Wall panels — raised steel panels on side walls
+  for(let i=-6;i<=6;i+=2){[-11.85,11.85].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.08,3,1.4),new THREE.MeshStandardMaterial({color:0x4a5a70,metalness:.7,roughness:.3}));p.position.set(x,4,i);scene.add(p)})}
+  // Back wall — horizontal siding lines
+  for(let y=1;y<=9;y+=1.5){const ln=new THREE.Mesh(new THREE.BoxGeometry(24,.03,.01),new THREE.MeshStandardMaterial({color:0x556677,metalness:.8}));ln.position.set(0,y,-7.98);scene.add(ln)}
+  // SKYPATH neon sign on back wall
+  const stl=hgLbl('S K Y P A T H','rgba(0,229,255,0.7)',5);stl.position.set(0,7,-7.3);scene.add(stl);
+  // Neon glow behind SKYPATH text
+  const neon=new THREE.PointLight(0x00e5ff,.6,8);neon.position.set(0,7,-7);scene.add(neon);
+  // Lighting — bright hangar
+  const tod=hgTOD();
+  scene.add(new THREE.AmbientLight(0xaabbcc,1.8));
+  const hl=new THREE.HemisphereLight(0xddeeff,0x445566,1.2);scene.add(hl);
+  // 6 ceiling spotlights (2 rows of 3)
+  [-6,0,6].forEach(lx=>{[-3,3].forEach(lz=>{
+    const sp=new THREE.SpotLight(0xfff4e0,4,20,Math.PI/3,.4,.5);sp.position.set(lx,9.5,lz);sp.target.position.set(lx,0,lz);sp.castShadow=true;sp.shadow.mapSize.set(512,512);scene.add(sp);scene.add(sp.target);
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,.1,8),new THREE.MeshStandardMaterial({color:0xfff4e0,emissive:0xfff4e0,emissiveIntensity:1}));f.position.set(lx,9.9,lz);scene.add(f)
+  })});
+  // Wall-mounted work lights on side walls
+  [-8,-2,4].forEach(z=>{[-11.5,11.5].forEach(x=>{
+    const wl=new THREE.PointLight(0xffe0a0,.8,8);wl.position.set(x,4,z);scene.add(wl);
+    const lb=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshStandardMaterial({color:0xffee88,emissive:0xffee88,emissiveIntensity:.8}));lb.position.set(x,4,z);scene.add(lb)
+  })});
+  // Door frame — heavy steel
+  const df=new THREE.MeshStandardMaterial({color:0x556677,metalness:.8,roughness:.2});
+  let d;d=new THREE.Mesh(new THREE.BoxGeometry(.4,10,.4),df);d.position.set(-6,5,7.9);scene.add(d);
   d=d.clone();d.position.x=6;scene.add(d);
-  d=new THREE.Mesh(new THREE.BoxGeometry(12.3,.3,.3),df);d.position.set(0,10,7.9);scene.add(d);
+  d=new THREE.Mesh(new THREE.BoxGeometry(12.4,.4,.4),df);d.position.set(0,10,7.9);scene.add(d);
   // Sky outside
-  const skyC=tod==='day'?0x6699cc:tod==='dusk'?0x553322:tod==='dawn'?0x443355:0x0a0e1a;
+  const skyC=tod==='day'?0x88bbee:tod==='dusk'?0x885544:tod==='dawn'?0x776688:0x1a2233;
   const sky=new THREE.Mesh(new THREE.PlaneGeometry(12,10),new THREE.MeshBasicMaterial({color:skyC}));sky.position.set(0,5,8.5);scene.add(sky);
-  if(tod==='day'||tod==='dawn'){const dl=new THREE.PointLight(0xfff0c0,.4,15);dl.position.set(0,3,8.5);scene.add(dl)}
+  if(tod==='day'||tod==='dawn'){const dl=new THREE.PointLight(0xfff8e0,1,20);dl.position.set(0,5,9);scene.add(dl)}
   // Ground outside door
-  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshStandardMaterial({color:tod==='day'?0x446633:0x1a2218}));gnd.rotation.x=-Math.PI/2;gnd.position.set(0,.01,11);scene.add(gnd);
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshStandardMaterial({color:tod==='day'?0x557744:0x2a3322}));gnd.rotation.x=-Math.PI/2;gnd.position.set(0,.01,11);scene.add(gnd);
   // Airplane
   const airplane=hgPlane3D();scene.add(airplane);
   const pr=AIRCRAFT_PARTS.map(p=>skProg(p.skill).p),tp=Math.round(pr.reduce((s,v)=>s+v,0)/5);
-  const pLbl=hgLbl(tp>=100?'✅ ГОТОВО!':tp+'% зібрано','#ffe600',2.5);pLbl.position.set(0,3.8,0);scene.add(pLbl);
+  const pLbl=hgLbl(tp>=100?'✅ ГОТОВО!':tp+'% зібрано','#ffe600',1.5);pLbl.position.set(0,3.5,0);scene.add(pLbl);
   // Shadow under airplane
   const ash=new THREE.Mesh(new THREE.PlaneGeometry(8,3),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.15}));ash.rotation.x=-Math.PI/2;ash.position.set(0,.02,0);scene.add(ash);
   // NPCs
@@ -1905,7 +1916,7 @@ function hgInit(){
   const player=hgChar('#ffe600',true);player.position.set(0,0,5);scene.add(player);
   // State
   hg3={scene,camera,renderer,clock,player,npcs,airplane,extras,bench,
-       camYaw:Math.PI,camPitch:.35,camDist:7,mdX:-1,dragged:false,dragX:0,dragY:0,
+       camYaw:Math.PI,camPitch:.45,camDist:9,mdX:-1,dragged:false,dragX:0,dragY:0,
        stepT:0,intro:!localStorage.getItem('sp6_intro'),introT:0};
   hgOn=true;
   // Mouse controls
