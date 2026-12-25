@@ -2701,13 +2701,6 @@ function hgChar(col,isP){
   g.add(mk(new THREE.BoxGeometry(.4,.16,.38),hair,0,2.08,-.01));
   [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.06,.22,.32),hair,s*(.19+.02),1.95,-.02)));
   g.add(mk(new THREE.BoxGeometry(.36,.12,.08),hair,0,1.98,-(0.18+.02)));
-  // Aviator goggles on forehead
-  const goggleMat=new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.3,roughness:.3,metalness:.3});
-  const lensMat=new THREE.MeshStandardMaterial({color:0x88ccff,transparent:true,opacity:.5,roughness:.1,metalness:.4});
-  g.add(mk(new THREE.BoxGeometry(.34,.06,.04),goggleMat,0,2.02,.2));
-  [-1,1].forEach(s=>{
-    g.add(mk(new THREE.CylinderGeometry(.05,.05,.03,10),lensMat,s*.1,2.02,.21));
-  });
   // Arms
   const arms=[];
   [-1,1].forEach(s=>{
@@ -2723,9 +2716,6 @@ function hgChar(col,isP){
       new THREE.RingGeometry(.4,.55,20),
       new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.35,side:THREE.DoubleSide})
     );ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);
-    // Arrow above head
-    const arr=mk(new THREE.ConeGeometry(.12,.2,4),new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.5}),0,2.3,0);
-    arr.rotation.y=Math.PI/4;g.add(arr);
   }
   g.userData.parts={torso,head,arms,legs,eyes,t:Math.random()*6};
   return g;
