@@ -10,6 +10,7 @@
 <meta name="application-name" content="SkyPath">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230e0e2c'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='60'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>SkyPath — Шлях до авіаінженерії</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
 :root{--bg:#0e0e2c;--bg2:#141438;--bgc:#1b1b4b;--bgq:#22225a;--tx:#eef0ff;--txm:#8888bb;--txd:#5555aa;--cyan:#00e5ff;--pink:#ff2d95;--yel:#ffe600;--grn:#39ff14;--org:#ff8c00;--pur:#bf5fff;--brd:#2a2a6a;--rad:14px;--rads:10px;--gc:0 0 12px rgba(0,229,255,.35);--gp:0 0 12px rgba(255,45,149,.35);--gy:0 0 12px rgba(255,230,0,.3);--gg:0 0 10px rgba(57,255,20,.3);--f:'Nunito',system-ui,sans-serif;--fd:'Space Grotesk',var(--f);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
 body{font-family:var(--f);background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden;background-image:radial-gradient(ellipse at 20% 80%,rgba(0,229,255,.06) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(255,45,149,.05) 0%,transparent 50%)}
-nav{background:var(--bg2);display:flex;align-items:center;padding:0 12px;height:52px;flex-shrink:0;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--brd)}nav::-webkit-scrollbar{display:none}
+nav{background:var(--bg2);display:flex;align-items:center;padding:0 12px;height:52px;flex-shrink:0;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--brd);position:relative;z-index:60}nav::-webkit-scrollbar{display:none}
 .logo{font-family:var(--fd);font-weight:700;font-size:18px;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-right:10px;white-space:nowrap;flex-shrink:0}
 .nb{background:none;border:1px solid transparent;color:var(--txm);font-family:var(--f);font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
 .nb:hover{color:var(--tx);border-color:var(--brd)}.nb.a{color:#000;background:var(--cyan);border-color:var(--cyan);box-shadow:var(--gc)}
@@ -624,6 +625,14 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
 .tz-preview{background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.2);border-radius:var(--rad);padding:14px;margin-top:12px;font-size:12px;line-height:1.6}
 .tz-preview h4{font-family:var(--fd);margin-bottom:8px}
 
+.search-bar{display:flex;gap:8px;margin:12px 0;position:relative}
+.search-bar input{flex:1;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rads);padding:10px 14px 10px 36px;color:var(--tx);font-family:var(--f);font-size:14px;outline:none;transition:border-color .2s}
+.search-bar input:focus{border-color:var(--cyan)}
+.search-bar::before{content:'\1F50D';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.search-results{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rads);margin-bottom:16px;max-height:300px;overflow-y:auto}
+.search-results .sr-item{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(42,42,106,.3);font-size:13px;transition:background .15s}
+.search-results .sr-item:hover{background:rgba(0,229,255,.05)}
+.search-results .sr-item .sr-sk{font-size:11px;color:var(--txm);padding:2px 8px;background:rgba(0,229,255,.08);border-radius:6px}
 .lesson-box{background:var(--bg1);border:1px solid var(--brd);border-radius:var(--rad);padding:24px 20px 20px;max-width:520px;width:94%;max-height:85vh;overflow-y:auto;position:relative;font-size:13px;line-height:1.7;color:var(--tx)}
 .lesson-box h2{font-family:var(--fd);font-size:18px;margin-bottom:12px;color:var(--cyan)}
 .lesson-box h3{font-family:var(--fd);font-size:14px;margin:14px 0 6px;color:var(--yel)}
@@ -658,7 +667,7 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
   <button class="nb" data-page="portfolio">Портфоліо</button>
   <button class="nb" data-page="tools">Інструменти</button>
   <button class="nb" data-page="resources">Ресурси</button>
-  <div class="nx"><div class="sb c" id="ns"></div><div class="lb" id="nl">Кадет</div><div class="nxb"><div class="nxf" id="nf" style="width:0%"></div></div><div class="nxn" id="nn">0 XP</div><button class="mute-btn" id="muteBtn" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'\u{1F50A}':'\u{1F507}';sv()" title="Звук"></button></div>
+  <div class="nx"><div class="sb c" id="ns"></div><div class="lb" id="nl">Кадет</div><div class="nxb"><div class="nxf" id="nf" style="width:0%"></div></div><div class="nxn" id="nn">0 XP</div><button class="mute-btn" onclick="showSearch()" title="Пошук" style="font-size:14px">\u{1F50D}</button><button class="mute-btn" id="muteBtn" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'\u{1F50A}':'\u{1F507}';sv()" title="Звук"></button></div>
 </nav>
 <main id="app"></main>
 <canvas id="confetti"></canvas>
@@ -1051,8 +1060,8 @@ function startDailyChallenge(){
   if(type==='mix'){startDailyMix(pool);return}
   const qs=[...pool].sort(()=>Math.random()-.5).slice(0,5);
   let idx=0,score=0,st=Date.now();
-  function sh(){if(idx>=qs.length){const xpEarned=score*8;dailyDone=new Date().toISOString().slice(0,10);logAct(xpEarned,0,0);gamesPlayed++;logAct(0,0,1);updStreak();sv();
-    document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render();updNav()">\u2715</button><h2>\u2B50 Челендж дня</h2><div class="game-score"><div class="gs">${score}/${qs.length}</div><p style="color:var(--yel);font-size:16px;font-weight:800;margin-top:8px">+${xpEarned} XP${streak.count>=2?' \u{1F525}x'+streak.count:''}</p><p style="margin-top:4px">${score>=4?'\u{1F389} Чудово!':score>=3?'\u{1F44D} Непогано!':'\u{1F4AA} Тренуйся!'}</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render();updNav()">OK</button>`;
+  function sh(){const gb=document.querySelector('.game-box');if(!gb)return;if(idx>=qs.length){const xpEarned=score*8;dailyDone=new Date().toISOString().slice(0,10);logAct(xpEarned,0,0);gamesPlayed++;logAct(0,0,1);updStreak();sv();
+    gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render();updNav()">\u2715</button><h2>\u2B50 Челендж дня</h2><div class="game-score"><div class="gs">${score}/${qs.length}</div><p style="color:var(--yel);font-size:16px;font-weight:800;margin-top:8px">+${xpEarned} XP${streak.count>=2?' \u{1F525}x'+streak.count:''}</p><p style="margin-top:4px">${score>=4?'\u{1F389} Чудово!':score>=3?'\u{1F44D} Непогано!':'\u{1F4AA} Тренуйся!'}</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render();updNav()">OK</button>`;
     if(score>=3)confetti();return}
     const q=qs[idx];document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u2B50 Челендж дня</h2><div class="game-timer"><span class="gl">${idx+1}/${qs.length} \u2022 Перевірка знань</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" onclick="dqa(${i},${q.a})">${o}</button>`).join('')}</div>`}
   window.dqa=function(p,c){document.querySelectorAll('.game-opt').forEach((o,i)=>{o.classList.add('disabled');if(i===c)o.classList.add('correct');if(i===p&&i!==c)o.classList.add('wrong')});if(p===c)score++;setTimeout(()=>{idx++;sh()},700)};
@@ -1078,13 +1087,13 @@ function startDailyMix(pool){
   else{tasks.push({type:'calc',data:function(){const a=~~(Math.random()*20)+5,b=~~(Math.random()*10)+2;return{q:`${a}\u00d7${b}=?`,a:a*b}}()})}
   if(MATCH_TERMS.length>=4){const mt=[...MATCH_TERMS].sort(()=>Math.random()-.5).slice(0,4);tasks.push({type:'match',data:mt})}
   let idx=0,score=0,total=tasks.length;
-  function sh(){if(idx>=tasks.length){const xpEarned=score*8;dailyDone=new Date().toISOString().slice(0,10);logAct(xpEarned,0,0);gamesPlayed++;logAct(0,0,1);updStreak();sv();
-    document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render();updNav()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-score"><div class="gs">${score}/${total}</div><p style="color:var(--yel);font-size:16px;font-weight:800;margin-top:8px">+${xpEarned} XP</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render();updNav()">OK</button>`;
+  function sh(){const gb=document.querySelector('.game-box');if(!gb)return;if(idx>=tasks.length){const xpEarned=score*8;dailyDone=new Date().toISOString().slice(0,10);logAct(xpEarned,0,0);gamesPlayed++;logAct(0,0,1);updStreak();sv();
+    gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render();updNav()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-score"><div class="gs">${score}/${total}</div><p style="color:var(--yel);font-size:16px;font-weight:800;margin-top:8px">+${xpEarned} XP</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render();updNav()">OK</button>`;
     if(score>=3)confetti();return}
     const t=tasks[idx];
-    if(t.type==='quiz'){const q=t.data;document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Вікторина</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" onclick="dma(${i},${q.a})">${o}</button>`).join('')}</div>`}
-    else if(t.type==='calc'){const q=t.data;document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Задача</span></div><div class="game-q" style="font-size:24px">${q.q}</div><div class="orbit-input"><input type="number" id="dmi"><button onclick="dmc()">OK</button></div><div id="dmfb"></div>`}
-    else if(t.type==='match'){const mt=t.data;document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Знайди пари</span></div><div class="match-grid">${mt.map(p=>`<div class="match-item" style="pointer-events:none">${p.en}</div><div class="match-item" style="pointer-events:none">${p.uk}</div>`).join('')}</div><p style="text-align:center;color:var(--txm);font-size:11px;margin-top:8px">Запамʼятай! Скільки пар правильні?</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px">${[1,2,3,4].map(n=>`<button class="game-opt" style="flex:0;min-width:50px;text-align:center" onclick="dma(${n},4)">${n}</button>`).join('')}</div>`}}
+    if(t.type==='quiz'){const q=t.data;gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Вікторина</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" onclick="dma(${i},${q.a})">${o}</button>`).join('')}</div>`}
+    else if(t.type==='calc'){const q=t.data;gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Задача</span></div><div class="game-q" style="font-size:24px">${q.q}</div><div class="orbit-input"><input type="number" id="dmi"><button onclick="dmc()">OK</button></div><div id="dmfb"></div>`}
+    else if(t.type==='match'){const mt=t.data;gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F3B2} Мікс-челендж</h2><div class="game-timer"><span class="gl">${idx+1}/${total} \u2022 Знайди пари</span></div><div class="match-grid">${mt.map(p=>`<div class="match-item" style="pointer-events:none">${p.en}</div><div class="match-item" style="pointer-events:none">${p.uk}</div>`).join('')}</div><p style="text-align:center;color:var(--txm);font-size:11px;margin-top:8px">Запамʼятай! Скільки пар правильні?</p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px">${[1,2,3,4].map(n=>`<button class="game-opt" style="flex:0;min-width:50px;text-align:center" onclick="dma(${n},4)">${n}</button>`).join('')}</div>`}}
   window.dma=function(p,c){document.querySelectorAll('.game-opt').forEach((o,i)=>{o.classList.add('disabled')});if(p===c)score++;setTimeout(()=>{idx++;sh()},600)};
   window.dmc=function(){const v=parseFloat(document.getElementById('dmi')?.value),fb=document.getElementById('dmfb'),t=tasks[idx].data;if(isNaN(v)){if(fb)fb.innerHTML='<p style="color:#ff4444;text-align:center">Введи число!</p>';return}if(v===t.a){score++;if(fb)fb.innerHTML='<p style="color:var(--grn);text-align:center">\u2713 Вірно!</p>'}else{if(fb)fb.innerHTML=`<p style="color:#ff4444;text-align:center">\u2717 ${t.a}</p>`}setTimeout(()=>{idx++;sh()},900)};
   const ov=document.createElement('div');ov.className='game-overlay';ov.innerHTML='<div class="game-box"></div>';document.body.appendChild(ov);sh()}
@@ -1098,15 +1107,34 @@ function xpFloat(x,y,v){const d=document.createElement('div');d.className='xp-po
 function lvlUp(l){confetti();sfxLvl();const us=[];if(LVLS[l].unlockGames?.length)us.push('\u{1F3AE} Нові ігри');if(LVLS[l].unlockFaces?.length)us.push('\u{1F9D1} Обличчя');if(LVLS[l].frame&&LVLS[l].frame!=='none')us.push('\u{1F5BC}\uFE0F Рамка '+LVLS[l].frame);if(LVLS[l].title)us.push('\u{1F3F7}\uFE0F «'+LVLS[l].title+'»');
   const o=document.createElement('div');o.className='lvo';o.innerHTML=`<h2>НОВИЙ РІВЕНЬ!</h2><div class="ln">${LVLS[l].n}</div><div class="ls">${LVLS[l].desc}</div>${us.length?'<div class="lu">'+us.map(u=>'<div class="lu-item">'+u+'</div>').join('')+'</div>':''}`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>{if(o.parentNode)o.remove()},4000)}
 function confetti(){sfxWin();const cv=document.getElementById('confetti'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cl=['#00e5ff','#ff2d95','#39ff14','#ffe600','#ff8c00','#bf5fff'];const ps=[];for(let i=0;i<150;i++)ps.push({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*7,vy:Math.random()*5+2,r:Math.random()*7+3,c:cl[~~(Math.random()*cl.length)],ro:Math.random()*360,rv:(Math.random()-.5)*12});let f=0;!function dr(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.ro+=p.rv;cx.save();cx.translate(p.x,p.y);cx.rotate(p.ro*Math.PI/180);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);cx.restore()});if(++f<100)requestAnimationFrame(dr);else cx.clearRect(0,0,cv.width,cv.height)}()}
+
+
+function showSearch(){
+  const ov=document.createElement('div');ov.className='game-overlay';
+  ov.innerHTML='<div class="lesson-box" style="max-width:500px"><button class="game-close" onclick="this.closest(\'.game-overlay\').remove()">\u2715</button><h2>\u{1F50D} \u041F\u043E\u0448\u0443\u043A \u043A\u0432\u0435\u0441\u0442\u0456\u0432</h2><div class="search-bar"><input type="text" id="sqInput" placeholder="\u0412\u0432\u0435\u0434\u0438 \u043D\u0430\u0437\u0432\u0443 \u0443\u0440\u043E\u043A\u0443..." oninput="doSearch(this.value)"></div><div id="sqResults"></div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+  setTimeout(()=>{const inp=document.getElementById('sqInput');if(inp)inp.focus()},100)}
+function doSearch(v){
+  const r=document.getElementById('sqResults');if(!r)return;
+  if(!v||v.length<2){r.innerHTML='';return}
+  const vl=v.toLowerCase();
+  const matches=allQ.filter(q=>q.nm.toLowerCase().includes(vl)||q.id.toLowerCase().includes(vl)).slice(0,15);
+  const skNames={math:'\u041C\u0430\u0442',prog:'\u041A\u043E\u0434',phys:'\u0424\u0456\u0437',eng:'\u0406\u043D\u0436',engl:'\u041C\u043E\u0432\u0430'};
+  r.innerHTML=matches.length?'<div class="search-results">'+matches.map(q=>{
+    const sid=findSk(q.id)||'';const d=done.has(q.id);
+    return`<div class="sr-item" onclick="document.querySelector('.game-overlay')?.remove();showLesson('${q.id}')"><span>${d?'\u2713 ':''}${q.nm}</span><span class="sr-sk">${skNames[sid]||'\u041C\u0456\u0441\u0456\u044F'}</span></div>`
+  }).join('')+'</div>':'<p style="text-align:center;color:var(--txm);padding:20px">\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E</p>'}
+
+
 function updNav(){const x=xp(),l=lvl(x),p=lvlPct(x);document.getElementById('nl').textContent=LVLS[l].n;document.getElementById('nf').style.width=~~(p*100)+'%';document.getElementById('nn').textContent=x+' XP';const sb=document.getElementById('ns');sb.textContent=(streak.count?'\u{1F525}':'\u2744\uFE0F')+' '+streak.count;sb.className='sb'+(streak.count?' h':' c');const mb=document.getElementById('muteBtn');if(mb)mb.textContent=sfxOn?'\u{1F50A}':'\u{1F507}'}
 function nav(pg,sk){sfxClick();const app=document.getElementById('app');app.classList.add('pg-out');setTimeout(()=>{page=pg;curSk=sk||null;openT=null;document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('a',b.dataset.page===pg));render();app.scrollTop=0;app.classList.remove('pg-out');app.classList.add('pg-in');setTimeout(()=>app.classList.remove('pg-in'),250)},180)}
 function togT(id){openT=openT===id?null:id;render()}
 
 // GATE EXAM
 function startGate(sid,phIdx){const sk=SK.find(s=>s.id===sid);const gate=sk.ph[phIdx-1].gate;if(!gate)return;const qs=[...gate.qs].sort(()=>Math.random()-.5);let idx=0,score=0;
-  function sh(){if(idx>=qs.length){const passed=score>=gate.pass;if(passed){gatesPassed.add(sid+'_'+phIdx);sv();confetti()}
-    document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render()">\u2715</button><h2>${passed?'\u2705 Іспит складено!':'\u274C Не склав'}</h2><div class="game-score"><div class="gs">${score}/${qs.length}</div><p>${passed?'Новий рівень відкрито!':'Потрібно '+gate.pass+' правильних. Спробуй ще!'}</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render()">OK</button>`;return}
-    const q=qs[idx];document.querySelector('.game-box').innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F4CB} ${gate.nm}</h2><div class="game-timer"><span class="gl">${idx+1}/${qs.length} \u2022 Потрібно: ${gate.pass}</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" onclick="gateAns(${i},${q.a})">${o}</button>`).join('')}</div>`}
+  function sh(){const gb=document.querySelector('.game-box');if(!gb)return;if(idx>=qs.length){const passed=score>=gate.pass;if(passed){gatesPassed.add(sid+'_'+phIdx);sv();confetti()}
+    gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove();render()">\u2715</button><h2>${passed?'\u2705 Іспит складено!':'\u274C Не склав'}</h2><div class="game-score"><div class="gs">${score}/${qs.length}</div><p>${passed?'Новий рівень відкрито!':'Потрібно '+gate.pass+' правильних. Спробуй ще!'}</p></div><button class="game-next" onclick="this.closest('.game-overlay').remove();render()">OK</button>`;return}
+    const q=qs[idx];gb.innerHTML=`<button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button><h2>\u{1F4CB} ${gate.nm}</h2><div class="game-timer"><span class="gl">${idx+1}/${qs.length} \u2022 Потрібно: ${gate.pass}</span></div><div class="game-q">${q.q}</div><div class="game-opts">${q.o.map((o,i)=>`<button class="game-opt" onclick="gateAns(${i},${q.a})">${o}</button>`).join('')}</div>`}
   window.gateAns=function(p,c){const os=document.querySelectorAll('.game-opt');os.forEach((o,i)=>{o.classList.add('disabled');if(i===c)o.classList.add('correct');if(i===p&&i!==c)o.classList.add('wrong')});if(p===c)score++;setTimeout(()=>{idx++;sh()},700)};
   const ov=document.createElement('div');ov.className='game-overlay';ov.innerHTML='<div class="game-box"></div>';document.body.appendChild(ov);sh()}
 
@@ -1117,7 +1145,7 @@ function startBoss(bid){const boss=BOSSES.find(b=>b.id===bid);if(!boss)return;
   function bHp(){return Math.max(0,Math.round((1-score/qs.length)*100))}
   function shk(){const g=document.querySelector('.game-box');if(g){g.classList.add('boss-shake');setTimeout(()=>g.classList.remove('boss-shake'),400)}}
   function fls(c){const g=document.querySelector('.game-box');if(g){g.style.boxShadow='0 0 60px '+c;setTimeout(()=>g.style.boxShadow='',300)}}
-  function phInt(ph,cb){document.querySelector('.game-box').innerHTML='<div style="text-align:center;padding:40px 20px;animation:fadeIn .3s">'+
+  function phInt(ph,cb){const gb=document.querySelector('.game-box');if(!gb)return;gb.innerHTML='<div style="text-align:center;padding:40px 20px;animation:fadeIn .3s">'+
     '<div style="font-size:56px;margin-bottom:12px;animation:boss-pulse 1s infinite">'+boss.icon+'</div>'+
     '<h2 style="color:var(--pink);margin-bottom:4px">'+boss.nm+'</h2>'+
     '<div style="font-size:28px;font-weight:900;color:var(--org)">ФАЗА '+(ph+1)+'/'+(boss.ph||1)+'</div>'+
@@ -1125,7 +1153,7 @@ function startBoss(bid){const boss=BOSSES.find(b=>b.id===bid);if(!boss)return;
   function fin(won){clearInterval(timer);
     if(won&&score===qs.length)window._perfectBoss=true;
     if(won&&!bossesDefeated.has(bid)){bossesDefeated.add(bid);logAct(boss.xp,0,0);gamesPlayed++;logAct(0,0,1);sv();confetti()}else{gamesPlayed++;logAct(0,0,1);sv()}
-    document.querySelector('.game-box').innerHTML='<button class="game-close" onclick="this.closest(\'.game-overlay\').remove();render();updNav()">\u2715</button>'+
+    const gb=document.querySelector('.game-box');if(!gb)return;gb.innerHTML='<button class="game-close" onclick="this.closest(\'.game-overlay\').remove();render();updNav()">\u2715</button>'+
       '<div style="text-align:center;padding:20px"><div style="font-size:64px;margin-bottom:8px">'+(won?'\u{1F3C6}':'\u{1F480}')+'</div>'+
       '<h2 style="font-size:24px;color:'+(won?'var(--grn)':'var(--pink)')+'">'+(won?'ПЕРЕМОГА!':'ПОРАЗКА')+'</h2>'+
       '<div style="font-size:14px;color:var(--txm);margin:8px 0">'+boss.icon+' '+boss.nm+'</div>'+
@@ -1133,14 +1161,14 @@ function startBoss(bid){const boss=BOSSES.find(b=>b.id===bid);if(!boss)return;
       '<p>'+(won?'Бос переможений! +'+boss.xp+' XP':'Спробуй ще! Потрібно: '+Math.ceil(qs.length*.7)+' влучань')+'</p></div>'+
       '<div style="margin-top:12px">'+hrt()+'</div>'+
       '<button class="game-next" onclick="this.closest(\'.game-overlay\').remove();render();updNav()">OK</button></div>'}
-  function sh(){if(lives<=0){fin(false);return}
+  function sh(){const gb=document.querySelector('.game-box');if(!gb){clearInterval(timer);return}if(lives<=0){fin(false);return}
     const ph=Math.floor(idx/phSz);if(ph>curPh&&idx<qs.length){curPh=ph;phInt(ph,sh);return}
     if(idx>=qs.length){fin(score>=Math.ceil(qs.length*.7));return}
     const q=qs[idx],hp=bHp(),tp=q.t||'quiz';let qH='';
     if(tp==='tf')qH='<div class="game-q">'+q.q+'</div><div class="game-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="game-opt tf-true" onclick="ba(true,'+q.a+')">\u2705 Правда</button><button class="game-opt tf-false" onclick="ba(false,'+q.a+')">\u274C Брехня</button></div>';
     else if(tp==='calc')qH='<div class="game-q">'+q.q+'</div><div style="display:flex;gap:8px;margin-top:12px"><input type="number" id="bcalc" class="boss-input" placeholder="Відповідь..." onkeydown="if(event.key===\'Enter\')ba(+document.getElementById(\'bcalc\').value,'+q.a+')"><button class="game-opt" style="flex-shrink:0;width:auto;padding:0 20px" onclick="ba(+document.getElementById(\'bcalc\').value,'+q.a+')">\u27A1</button></div>';
     else qH='<div class="game-q">'+q.q+'</div><div class="game-opts">'+q.o.map((o,i)=>'<button class="game-opt" onclick="ba('+i+','+q.a+')">'+o+'</button>').join('')+'</div>';
-    document.querySelector('.game-box').innerHTML='<button class="game-close" onclick="clearInterval(window._bt);this.closest(\'.game-overlay\').remove()">\u2715</button>'+
+    gb.innerHTML='<button class="game-close" onclick="clearInterval(window._bt);this.closest(\'.game-overlay\').remove()">\u2715</button>'+
       '<div class="boss-hud"><div class="boss-left"><span class="boss-face">'+boss.icon+'</span><div class="boss-bars"><div class="boss-nm">'+boss.nm+' <span class="boss-ph">\u0424'+( curPh+1)+'</span></div><div class="boss-hpbar"><div class="boss-hpfill" style="width:'+hp+'%"></div></div></div></div><div class="boss-tmr" id="btm">'+tl+'</div></div>'+
       '<div class="boss-player"><div class="boss-hearts">'+hrt()+'</div><div class="boss-prog">'+(idx+1)+'/'+qs.length+' \u2022 '+score+' \u{1F4A5}</div></div>'+qH;
     if(tp==='calc')setTimeout(()=>{const inp=document.getElementById('bcalc');if(inp)inp.focus()},100)}
@@ -3441,7 +3469,7 @@ function rMissions(a){
         <div class="mi">${m.icon}</div><h4>${m.nm}</h4><div class="md">${m.dc}</div>
         <div class="mreqs">${m.reqs.map(r=>`<div class="mreq ${phaseUnlocked(r.sk,r.ph)?'met':'unmet'}">${r.label}</div>`).join('')}</div>
         <div class="mxp">${allDone?'\u2713 Виконано':m.xp+' XP'}</div>
-        ${avail?`<div class="mtasks">${m.tasks.map(t=>{const id=done.has(t.id);return`<div class="q"><div class="qk${id?' d':''}" onclick="doQ('${t.id}',this)"></div><div class="qi"><div class="qn${id?' x':''}">${t.nm}</div><a class="qlk" href="${t.ln}" target="_blank" rel="noopener">\u2192</a></div><div class="qx ${id?'dn':'pe'}">${t.xp}</div></div>`}).join('')}</div>`:''}
+        ${avail?`<div class="mtasks">${m.tasks.map(t=>{const id=done.has(t.id);return`<div class="q"><div class="qk${id?' d':''}" onclick="doQ('${t.id}',this)"></div><div class="qi"><div class="qn${id?' x':''}">${t.nm}</div><a class="qlk" href="#" onclick="event.preventDefault();showLesson('${t.id}')">\u{1F4D6} \u0423\u0440\u043E\u043A \u2192</a></div><div class="qx ${id?'dn':'pe'}">${t.xp}</div></div>`}).join('')}</div>`:''}
         ${!avail?'<div class="mlock"><span>\u{1F512} Потрібні навички</span></div>':''}
       </div>`}).join('')}</div>
     ${customMissions.length?`<h3 style="font-family:var(--fd);font-size:16px;font-weight:700;color:var(--pur);margin:24px 0 12px">\u{1F4CB} Мої місії</h3><div class="mgrid">${customMissions.map((m,i)=>`<div class="mcard ${m.done?'done-m':'avail'}"><div class="mi">\u{1F4CB}</div><h4>${esc(m.nm)}</h4><div class="md">${esc(m.dc||'')}${m.deadline?' \u2022 до '+m.deadline:''}</div><div class="mxp">${m.done?'\u2713 +'+m.xp+' XP':m.xp+' XP'}</div><div class="mtasks">${(m.tasks||[]).map((t,ti)=>`<div class="q"><div class="qk${t.done?' d':''}" onclick="cmTask(${i},${ti},this)"></div><div class="qi"><div class="qn${t.done?' x':''}">${esc(t.nm)}</div></div><div class="qx ${t.done?'dn':'pe'}">10</div></div>`).join('')}</div>${!m.done?`<div style="display:flex;gap:6px;margin-top:8px"><button class="exp-btn" style="flex:1;padding:6px;font-size:11px" onclick="cmDone(${i})">Завершити +${m.xp} XP</button><button class="exp-btn" style="flex:0;padding:6px 10px;font-size:11px;color:var(--pink)" onclick="cmDel(${i})">\u2715</button></div>`:''}</div>`).join('')}</div>`:''}
