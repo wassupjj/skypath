@@ -2657,38 +2657,78 @@ function hgBbl(text,color){
 function hgChar(col,isP){
   const g=new THREE.Group(),c=new THREE.Color(col);
   const mk=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;return m};
-  // Torso
-  const torso=mk(new THREE.BoxGeometry(.7,1,.45),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.5}),0,1.1,0);
-  g.add(torso);
-  // Head
-  const head=mk(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshStandardMaterial({color:0xffd5a0,roughness:.8}),0,1.85,0);
-  g.add(head);
-  g.add(mk(new THREE.BoxGeometry(.52,.14,.12),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}),0,1.88,.22));
-  // Eyes
+  const skin=new THREE.MeshStandardMaterial({color:0xf5c5a3,roughness:.7});
+  const skinDk=new THREE.MeshStandardMaterial({color:0xe8b090,roughness:.7});
+  const hair=new THREE.MeshStandardMaterial({color:0x3b2507,roughness:.9});
   const eyeW=new THREE.MeshBasicMaterial({color:0xffffff});
   const eyeP=new THREE.MeshBasicMaterial({color:0x1a1a2e});
-  const eyes=[];
-  [-1,1].forEach(s=>{
-    const sclera=mk(new THREE.BoxGeometry(.1,.1,.02),eyeW,s*.12,1.9,.26);
-    const pupil=mk(new THREE.BoxGeometry(.06,.06,.02),eyeP,s*.12,1.89,.27);
-    g.add(sclera);g.add(pupil);eyes.push(sclera,pupil)
-  });
-  g.add(mk(new THREE.BoxGeometry(.14,.04,.02),new THREE.MeshBasicMaterial({color:0x8b4513}),0,1.76,.26));
-  // Arms — pivoted from shoulder
-  const arms=[];
-  [-1,1].forEach(s=>{
-    const arm=mk(new THREE.BoxGeometry(.2,.8,.2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15}),0,-.4,0);
-    const pivot=new THREE.Group();pivot.position.set(s*.5,1.45,0);pivot.add(arm);g.add(pivot);arms.push(pivot)
-  });
-  // Legs — pivoted from hip
+  const dark=new THREE.MeshStandardMaterial({color:0x1a1a2e});
+  const shirtMat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.2,roughness:.5});
+  const pantsMat=new THREE.MeshStandardMaterial({color:0x2a3444,roughness:.7});
+  // Legs
   const legs=[];
   [-1,1].forEach(s=>{
-    const leg=mk(new THREE.BoxGeometry(.25,.8,.25),new THREE.MeshStandardMaterial({color:0x2a3040}),0,-.4,0);
-    const pivot=new THREE.Group();pivot.position.set(s*.18,.8,0);pivot.add(leg);g.add(pivot);legs.push(pivot)
+    const legG=new THREE.Group();legG.position.set(s*.16,.8,0);
+    legG.add(mk(new THREE.CylinderGeometry(.08,.07,.45,8),pantsMat,0,-.22,0));
+    legG.add(mk(new THREE.CylinderGeometry(.07,.065,.4,8),pantsMat,0,-.58,0));
+    legG.add(mk(new THREE.BoxGeometry(.13,.08,.2),dark,0,-.82,.02));
+    g.add(legG);legs.push(legG);
   });
-  if(isP)g.add(mk(new THREE.BoxGeometry(.55,.2,.55),new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.4}),0,2.15,0));
+  // Torso
+  g.add(mk(new THREE.BoxGeometry(.5,.25,.35),shirtMat,0,.95,0));
+  const torso=mk(new THREE.BoxGeometry(.55,.55,.35),shirtMat,0,1.3,0);
+  g.add(torso);
+  g.add(mk(new THREE.BoxGeometry(.6,.1,.32),shirtMat,0,1.52,0));
+  // Jacket collar
+  g.add(mk(new THREE.BoxGeometry(.2,.06,.08),new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.5}),0,1.58,.1));
+  // Neck
+  g.add(mk(new THREE.CylinderGeometry(.07,.08,.1,8),skin,0,1.62,0));
+  // Head
+  const head=mk(new THREE.BoxGeometry(.38,.4,.36),skin,0,1.86,0);
+  g.add(head);
+  // Eyes
+  const eyes=[];
+  [-1,1].forEach(s=>{
+    const sclera=mk(new THREE.BoxGeometry(.07,.05,.02),eyeW,s*.09,1.89,.19);
+    const pupil=mk(new THREE.BoxGeometry(.04,.04,.02),eyeP,s*.09,1.88,.2);
+    g.add(sclera);g.add(pupil);eyes.push(sclera,pupil);
+  });
+  // Mouth
+  g.add(mk(new THREE.BoxGeometry(.08,.02,.02),new THREE.MeshBasicMaterial({color:0xcc7766}),0,1.76,.19));
+  // Nose
+  g.add(mk(new THREE.BoxGeometry(.04,.05,.05),skinDk,0,1.82,.2));
+  // Hair — young messy style
+  g.add(mk(new THREE.BoxGeometry(.4,.16,.38),hair,0,2.08,-.01));
+  [-1,1].forEach(s=>g.add(mk(new THREE.BoxGeometry(.06,.22,.32),hair,s*(.19+.02),1.95,-.02)));
+  g.add(mk(new THREE.BoxGeometry(.36,.12,.08),hair,0,1.98,-(0.18+.02)));
+  // Aviator goggles on forehead
+  const goggleMat=new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.3,roughness:.3,metalness:.3});
+  const lensMat=new THREE.MeshStandardMaterial({color:0x88ccff,transparent:true,opacity:.5,roughness:.1,metalness:.4});
+  g.add(mk(new THREE.BoxGeometry(.34,.06,.04),goggleMat,0,2.02,.2));
+  [-1,1].forEach(s=>{
+    g.add(mk(new THREE.CylinderGeometry(.05,.05,.03,10),lensMat,s*.1,2.02,.21));
+  });
+  // Arms
+  const arms=[];
+  [-1,1].forEach(s=>{
+    const armG=new THREE.Group();armG.position.set(s*.38,1.47,0);
+    armG.add(mk(new THREE.CylinderGeometry(.06,.055,.38,8),shirtMat,0,-.19,0));
+    armG.add(mk(new THREE.CylinderGeometry(.055,.05,.32,8),skin,0,-.5,0));
+    armG.add(mk(new THREE.BoxGeometry(.07,.07,.05),skin,0,-.68,0));
+    g.add(armG);arms.push(armG);
+  });
+  // Player marker — glowing ring
+  if(isP){
+    const ring=new THREE.Mesh(
+      new THREE.RingGeometry(.4,.55,20),
+      new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.35,side:THREE.DoubleSide})
+    );ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);
+    // Arrow above head
+    const arr=mk(new THREE.ConeGeometry(.12,.2,4),new THREE.MeshStandardMaterial({color:0xffe600,emissive:0xffe600,emissiveIntensity:.5}),0,2.3,0);
+    arr.rotation.y=Math.PI/4;g.add(arr);
+  }
   g.userData.parts={torso,head,arms,legs,eyes,t:Math.random()*6};
-  return g
+  return g;
 }
 function hgNPCChar(npcId,col){
   const g=new THREE.Group(),c=new THREE.Color(col);
