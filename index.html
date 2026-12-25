@@ -3384,7 +3384,8 @@ function hgStop(){
   if(hg3){if(hg3.scene)hg3.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});if(hg3.renderer)hg3.renderer.dispose();if(hg3.onResize)window.removeEventListener('resize',hg3.onResize)}
   window.removeEventListener('keydown',hgKD);window.removeEventListener('keyup',hgKU);
 }
-function hgKD(e){const k=e.key.toLowerCase();if('wasd'.includes(k)||e.key.startsWith('Arrow')){hgKeys[k]=true;e.preventDefault()}if((k==='e'||k===' ')&&hgNear){hgAct(hgNear);e.preventDefault()}if(e.key==='Escape'){e.preventDefault();hgPauseMenu()}}
+const _cM={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',Space:' ',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
+function hgKD(e){const k=_cM[e.code]||e.key.toLowerCase();if('wasd'.includes(k)||k.startsWith('arrow')){hgKeys[k]=true;e.preventDefault()}if((k==='e'||k===' ')&&hgNear){hgAct(hgNear);e.preventDefault()}if(e.key==='Escape'){e.preventDefault();hgPauseMenu()}}
 function hgPauseMenu(){
   if(document.getElementById('hgPause')){document.getElementById('hgPause').remove();return}
   const ov=document.createElement('div');ov.id='hgPause';ov.className='game-overlay';
@@ -3408,7 +3409,7 @@ function hgPauseMenu(){
   </div>`;
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})
 }
-function hgKU(e){hgKeys[e.key.toLowerCase()]=false}
+function hgKU(e){const k=_cM[e.code]||e.key.toLowerCase();hgKeys[k]=false}
 function hgMM(){}
 function hgMU(){}
 function hgTick(){if(!hgOn)return;const dt=Math.min(hg3.clock.getDelta(),.05);hgUpd(dt);hgDrw();hgRAF=requestAnimationFrame(hgTick)}
