@@ -3306,7 +3306,6 @@ function hgInit(){
     const nl=hgLbl(nd?.nm||'',n.c,2);nl.position.set(0,2.5,0);ng.add(nl);
     const pl=hgLbl(sp.p+'%','rgba(255,255,255,.5)',1);pl.position.set(0,2.15,0);ng.add(pl);
     const bb=hgBbl(n.sp,n.c);bb.position.set(0,3.3,0);ng.add(bb);
-    const desk=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.3),new THREE.MeshStandardMaterial({color:0x2a1f10}));desk.position.set(n.px>0?.7:-.7,.25,0);ng.add(desk);
     npcs.push({data:n,mesh:ng,bubble:bb,bob:Math.random()*10})
   }
   // Bench
