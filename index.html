@@ -625,6 +625,26 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
 .tz-preview{background:rgba(57,255,20,.04);border:1px solid rgba(57,255,20,.2);border-radius:var(--rad);padding:14px;margin-top:12px;font-size:12px;line-height:1.6}
 .tz-preview h4{font-family:var(--fd);margin-bottom:8px}
 
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:14px;text-align:center}
+.stat-card .sv{font-size:28px;font-weight:800;font-family:var(--fd);line-height:1}
+.stat-card .sl{font-size:10px;color:var(--txm);margin-top:4px}
+.chart-30{display:flex;align-items:flex-end;gap:2px;height:100px;padding:8px 0;margin:8px 0}
+.chart-30 .bar{flex:1;min-width:0;border-radius:3px 3px 0 0;transition:height .3s;cursor:pointer;position:relative}
+.chart-30 .bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--brd);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--tx);white-space:nowrap;z-index:10;pointer-events:none}
+.skill-bars{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.sk-bar{display:flex;align-items:center;gap:10px;font-size:12px}
+.sk-bar .sk-nm{width:80px;text-align:right;font-weight:700;color:var(--txm)}
+.sk-bar .sk-track{flex:1;height:16px;background:var(--bg);border-radius:8px;overflow:hidden;position:relative}
+.sk-bar .sk-fill{height:100%;border-radius:8px;transition:width .5s}
+.sk-bar .sk-pct{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:800;color:var(--tx)}
+.records-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+.rec-item{background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.1);border-radius:8px;padding:8px;text-align:center;font-size:11px}
+.rec-item .ri{font-size:20px;margin-bottom:2px}
+.rec-item .rv{font-weight:800;font-family:var(--fd);font-size:16px}
+.rec-item .rl{color:var(--txm);font-size:9px;margin-top:2px}
+
 .search-bar{display:flex;gap:8px;margin:12px 0;position:relative}
 .search-bar input{flex:1;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rads);padding:10px 14px 10px 36px;color:var(--tx);font-family:var(--f);font-size:14px;outline:none;transition:border-color .2s}
 .search-bar input:focus{border-color:var(--cyan)}
@@ -667,7 +687,7 @@ body.hg-fullscreen #app{padding:0;margin:0;max-width:none}
   <button class="nb" data-page="portfolio">Портфоліо</button>
   <button class="nb" data-page="tools">Інструменти</button>
   <button class="nb" data-page="resources">Ресурси</button>
-  <div class="nx"><div class="sb c" id="ns"></div><div class="lb" id="nl">Кадет</div><div class="nxb"><div class="nxf" id="nf" style="width:0%"></div></div><div class="nxn" id="nn">0 XP</div><button class="mute-btn" onclick="showSearch()" title="Пошук" style="font-size:14px">\u{1F50D}</button><button class="mute-btn" id="muteBtn" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'\u{1F50A}':'\u{1F507}';sv()" title="Звук"></button></div>
+  <div class="nx"><div class="sb c" id="ns"></div><div class="lb" id="nl">Кадет</div><div class="nxb"><div class="nxf" id="nf" style="width:0%"></div></div><div class="nxn" id="nn">0 XP</div><button class="mute-btn" onclick="showStats()" title="Статистика" style="font-size:14px">\u{1F4CA}</button><button class="mute-btn" onclick="showSearch()" title="Пошук" style="font-size:14px">\u{1F50D}</button><button class="mute-btn" id="muteBtn" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'\u{1F50A}':'\u{1F507}';sv()" title="Звук"></button></div>
 </nav>
 <main id="app"></main>
 <canvas id="confetti"></canvas>
@@ -1108,6 +1128,71 @@ function lvlUp(l){confetti();sfxLvl();const us=[];if(LVLS[l].unlockGames?.length
   const o=document.createElement('div');o.className='lvo';o.innerHTML=`<h2>НОВИЙ РІВЕНЬ!</h2><div class="ln">${LVLS[l].n}</div><div class="ls">${LVLS[l].desc}</div>${us.length?'<div class="lu">'+us.map(u=>'<div class="lu-item">'+u+'</div>').join('')+'</div>':''}`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>{if(o.parentNode)o.remove()},4000)}
 function confetti(){sfxWin();const cv=document.getElementById('confetti'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cl=['#00e5ff','#ff2d95','#39ff14','#ffe600','#ff8c00','#bf5fff'];const ps=[];for(let i=0;i<150;i++)ps.push({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*7,vy:Math.random()*5+2,r:Math.random()*7+3,c:cl[~~(Math.random()*cl.length)],ro:Math.random()*360,rv:(Math.random()-.5)*12});let f=0;!function dr(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.ro+=p.rv;cx.save();cx.translate(p.x,p.y);cx.rotate(p.ro*Math.PI/180);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);cx.restore()});if(++f<100)requestAnimationFrame(dr);else cx.clearRect(0,0,cv.width,cv.height)}()}
 
+
+
+function showStats(){
+  const x=xp(),l=lvl(x),dn=done.size,wr=weekReport();
+  // Skill progress
+  const skData=SK.map(s=>{
+    const total=s.ph.reduce((a,p)=>a+p.tp.reduce((b,t)=>b+t.q.length,0),0);
+    const dn2=s.ph.reduce((a,p)=>a+p.tp.reduce((b,t)=>b+t.q.filter(q=>done.has(q.id)).length,0),0);
+    return{id:s.id,nm:s.nm,total,done:dn2,pct:total?Math.round(dn2/total*100):0}
+  });
+  const skColors={math:'var(--cyan)',prog:'var(--pur)',phys:'var(--grn)',eng:'var(--org)',engl:'var(--pink)'};
+  // 30-day chart data
+  const days30=[];let maxX=1;
+  for(let i=29;i>=0;i--){
+    const d=new Date(Date.now()-i*864e5),ds=d.toISOString().slice(0,10);
+    const a=actLog[ds]||{x:0,q:0,g:0};
+    if(a.x>maxX)maxX=a.x;
+    days30.push({d:ds.slice(5),x:a.x,q:a.q,g:a.g,dn:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()]})
+  }
+  // Best day
+  let bestDay=null,bestXP=0;
+  Object.entries(actLog).forEach(([k,v])=>{if(v.x>bestXP){bestXP=v.x;bestDay=k}});
+  // Total games
+  const totalGames=gamesPlayed;
+  // Avg daily XP (last 7 days)
+  const avg7=Math.round(wr.wx/7);
+  // Mission progress
+  const mDone=allMT.filter(t=>done.has(t.id)).length;
+  const mTotal=allMT.length;
+
+  const ov=document.createElement('div');ov.className='game-overlay';
+  ov.innerHTML=`<div class="lesson-box" style="max-width:560px;max-height:85vh;overflow-y:auto">
+    <button class="game-close" onclick="this.closest('.game-overlay').remove()">\u2715</button>
+    <h2 style="text-align:center">\u{1F4CA} \u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sv" style="color:var(--yel)">${x}</div><div class="sl">XP \u0437\u0430\u0433\u0430\u043B\u043E\u043C</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--cyan)">${dn}/${totQ}</div><div class="sl">\u043A\u0432\u0435\u0441\u0442\u0456\u0432</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--grn)">${streak.count}</div><div class="sl">\u0434\u043D\u0456\u0432 \u0441\u0442\u0440\u0456\u043A</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--pink)">${totalGames}</div><div class="sl">\u0456\u0433\u043E\u0440</div></div>
+    </div>
+
+    <h3 style="font-size:13px;margin:16px 0 4px">\u{1F4C8} XP \u0437\u0430 30 \u0434\u043D\u0456\u0432</h3>
+    <div class="chart-30">${days30.map(d=>{
+      const h=d.x?Math.max(4,Math.round(d.x/maxX*90)):2;
+      const c=d.x>50?'var(--cyan)':d.x>20?'var(--grn)':d.x>0?'rgba(0,229,255,.3)':'rgba(255,255,255,.06)';
+      return`<div class="bar" style="height:${h}px;background:${c}" data-tip="${d.d} ${d.dn}: ${d.x} XP"></div>`
+    }).join('')}</div>
+
+    <div class="records-grid">
+      <div class="rec-item"><div class="ri">\u26A1</div><div class="rv">${avg7}</div><div class="rl">XP/\u0434\u0435\u043D\u044C (7\u0434)</div></div>
+      <div class="rec-item"><div class="ri">\u{1F3C6}</div><div class="rv">${bestXP}</div><div class="rl">\u0440\u0435\u043A\u043E\u0440\u0434 XP</div></div>
+      <div class="rec-item"><div class="ri">\u{1F680}</div><div class="rv">${mDone}/${mTotal}</div><div class="rl">\u043C\u0456\u0441\u0456\u0439</div></div>
+    </div>
+
+    <h3 style="font-size:13px;margin:16px 0 8px">\u{1F3AF} \u041F\u0440\u043E\u0433\u0440\u0435\u0441 \u043F\u043E \u043D\u0430\u0432\u0438\u0447\u043A\u0430\u0445</h3>
+    <div class="skill-bars">${skData.map(s=>`<div class="sk-bar"><div class="sk-nm">${s.nm}</div><div class="sk-track"><div class="sk-fill" style="width:${s.pct}%;background:${skColors[s.id]||'var(--cyan)'}"></div><div class="sk-pct">${s.done}/${s.total}</div></div></div>`).join('')}</div>
+
+    <h3 style="font-size:13px;margin:16px 0 8px">\u{1F4C5} \u0426\u0435\u0439 \u0442\u0438\u0436\u0434\u0435\u043D\u044C</h3>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0">${wr.days.map(d=>`<div style="text-align:center"><div style="font-size:9px;color:var(--txm);margin-bottom:4px">${d.d}</div><div style="width:100%;aspect-ratio:1;border-radius:6px;background:${d.lv===3?'var(--cyan)':d.lv===2?'var(--grn)':d.lv===1?'rgba(0,229,255,.2)':'rgba(255,255,255,.04)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">${d.x||''}</div></div>`).join('')}</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin:8px 0;font-size:10px;color:var(--txm)"><span style="color:var(--yel)">+${wr.wx} XP</span><span style="color:var(--cyan)">${wr.wq} \u043A\u0432\u0435\u0441\u0442\u0456\u0432</span><span style="color:var(--pink)">${wr.wg} \u0456\u0433\u043E\u0440</span></div>
+
+    <h3 style="font-size:13px;margin:16px 0 8px">\u{1F3C5} \u0420\u0456\u0432\u0435\u043D\u044C</h3>
+    <div style="text-align:center;padding:8px"><div style="font-size:32px;margin-bottom:4px">${LVLS[l].badge||'\u{1F396}\uFE0F'}</div><div style="font-size:16px;font-weight:800;color:var(--cyan)">${LVLS[l].n}</div><div style="font-size:11px;color:var(--txm);margin-top:4px">${LVLS[l].desc}</div></div>
+  </div>`;
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});sfxOpen()}
 
 function showSearch(){
   const ov=document.createElement('div');ov.className='game-overlay';
